@@ -30,141 +30,6 @@ body {
     background-color: var(--base);
 }
 
-/* =========================================
-   Lighting system
-   One light layer below every card. Light can
-   only be seen in the gaps and around the page,
-   never on a card surface.
-   ========================================= */
-.light-field {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-/* Large, soft page glow that follows the pointer */
-.ambient-glow {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1000px;
-    height: 1000px;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle 460px at center,
-            rgba(255, 255, 255, 0.05), transparent 70%),
-        radial-gradient(circle 190px at center,
-            rgba(255, 255, 255, 0.035), transparent 75%);
-    transform: translate3d(calc(50vw - 500px), calc(50vh - 500px), 0);
-    will-change: transform;
-    pointer-events: none;
-}
-
-.lamp {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    opacity: 0;
-    transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform, opacity;
-}
-.light-field.is-lit .lamp { opacity: 1; }
-
-.lamp__spill,
-.lamp__wash,
-.lamp__beam,
-.lamp__core {
-    position: absolute;
-    pointer-events: none;
-}
-
-/* Broad halo on the page surface */
-.lamp__spill {
-    left: -220px;
-    top: -220px;
-    width: 440px;
-    height: 440px;
-    border-radius: 50%;
-    background: radial-gradient(circle 200px at 50% 50%,
-        rgba(255, 255, 255, 0.13) 0%,
-        rgba(255, 255, 255, 0.06) 45%,
-        rgba(255, 255, 255, 0.02) 80%,
-        transparent 100%);
-    filter: blur(28px);
-    mix-blend-mode: screen;
-}
-
-/* Directional wash that gives the beam volume */
-.lamp__wash {
-    left: 0;
-    top: -160px;
-    width: 330px;
-    height: 320px;
-    transform-origin: 0 50%;
-    transform: rotate(var(--beam-angle, 0deg));
-    background: radial-gradient(ellipse 330px 160px at 0% 50%,
-        rgba(255, 255, 255, 0.18) 0%,
-        rgba(255, 255, 255, 0.07) 42%,
-        rgba(255, 255, 255, 0.02) 76%,
-        transparent 100%);
-    filter: blur(24px);
-    mix-blend-mode: screen;
-}
-
-/* Short, wide lamp beam with a soft radial falloff */
-.lamp__beam {
-    --beam-size: 340px;
-    --beam-open: 84deg;
-    left: calc(var(--beam-size) / -2);
-    top: calc(var(--beam-size) / -2);
-    width: var(--beam-size);
-    height: var(--beam-size);
-    transform-origin: 50% 50%;
-    transform: rotate(var(--beam-angle, 0deg));
-    background: conic-gradient(
-        from calc(90deg - var(--beam-open) / 2) at 50% 50%,
-        transparent 0deg,
-        rgba(255, 255, 255, 0.03) calc(var(--beam-open) * 0.1),
-        rgba(255, 255, 255, 0.15) calc(var(--beam-open) * 0.28),
-        rgba(255, 255, 255, 0.30) calc(var(--beam-open) * 0.5),
-        rgba(255, 255, 255, 0.15) calc(var(--beam-open) * 0.72),
-        rgba(255, 255, 255, 0.03) calc(var(--beam-open) * 0.9),
-        transparent var(--beam-open)
-    );
-    -webkit-mask-image: radial-gradient(circle 160px at 50% 50%,
-        #000 0%, rgba(0, 0, 0, 0.88) 42%, rgba(0, 0, 0, 0.38) 76%,
-        rgba(0, 0, 0, 0.08) 94%, transparent 100%);
-    mask-image: radial-gradient(circle 160px at 50% 50%,
-        #000 0%, rgba(0, 0, 0, 0.88) 42%, rgba(0, 0, 0, 0.38) 76%,
-        rgba(0, 0, 0, 0.08) 94%, transparent 100%);
-    filter: blur(9px);
-    mix-blend-mode: screen;
-}
-
-/* The emissive point itself */
-.lamp__core {
-    left: -6px;
-    top: -6px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow:
-        0 0 10px 3px rgba(255, 255, 255, 0.95),
-        0 0 32px 12px rgba(255, 255, 255, 0.4),
-        0 0 80px 30px rgba(255, 255, 255, 0.12);
-    mix-blend-mode: screen;
-}
-
-@media (hover: none), (prefers-reduced-motion: reduce) {
-    .ambient-glow { display: none; }
-    .lamp { display: none; }
-}
-
 #page-content, header, footer, #sidebar-container {
     position: relative;
     z-index: 1;
@@ -473,78 +338,221 @@ h2 {
     min-height: 340px;
 }
 
-.hero-glow {
+/* =========================================
+   Hero aurora
+   Four light sources orbit the portrait on
+   different radii and speeds, so the colour
+   mix never repeats the same way twice.
+   Only transform / scale / opacity animate,
+   and there are no blur filters, so the
+   whole thing stays on the GPU.
+   ========================================= */
+.hero-aurora {
     position: absolute;
-    width: 480px;
-    height: 480px;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle at 24% 30%, rgba(255, 0, 140, 0.95), transparent 52%),
-        radial-gradient(circle at 76% 34%, rgba(0, 120, 255, 0.9), transparent 55%),
-        radial-gradient(circle at 50% 80%, rgba(0, 230, 170, 0.8), transparent 52%),
-        radial-gradient(circle at 50% 50%, rgba(120, 80, 255, 0.4), transparent 65%);
-    filter: blur(42px);
-    opacity: 0.95;
-    pointer-events: none;
-    animation: hero-glow-pulse 6s ease-in-out infinite alternate;
-}
-
-/* أشعة ضوئية حول الصورة */
-.hero-glow::before {
-    content: '';
-    position: absolute;
-    inset: -35%;
-    border-radius: 50%;
-    background: conic-gradient(from 200deg at 50% 50%,
-        transparent 0deg,
-        rgba(255, 0, 140, 0.55) 28deg,
-        transparent 62deg,
-        rgba(130, 80, 255, 0.4) 105deg,
-        transparent 140deg,
-        rgba(0, 170, 255, 0.55) 205deg,
-        transparent 245deg,
-        rgba(0, 230, 170, 0.35) 300deg,
-        transparent 340deg);
-    filter: blur(55px);
-    mix-blend-mode: screen;
-}
-
-/* مخروط الضوء المتصاعد للأعلى */
-.hero-glow::after {
-    content: '';
-    position: absolute;
+    top: 50%;
     left: 50%;
-    bottom: 50%;
-    width: 620px;
-    height: 700px;
-    transform: translateX(-50%);
-    background: linear-gradient(to top, rgba(110, 80, 255, 0.4), rgba(90, 60, 220, 0.12) 45%, transparent 75%);
-    clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
-    filter: blur(45px);
-    mix-blend-mode: screen;
-    opacity: 0.9;
+    width: 0;
+    height: 0;
+    isolation: isolate;
+    pointer-events: none;
+    opacity: 0;
+    animation: aurora-in 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
 }
 
-@keyframes hero-glow-pulse {
-    from { transform: scale(0.96); opacity: 0.85; }
-    to   { transform: scale(1.1); opacity: 1; }
+.hero-aurora .blob {
+    position: absolute;
+    top: calc(var(--size) / -2);
+    left: calc(var(--size) / -2);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: radial-gradient(closest-side,
+        rgb(var(--rgb) / 0.95) 0%,
+        rgb(var(--rgb) / 0.62) 30%,
+        rgb(var(--rgb) / 0.22) 62%,
+        rgb(var(--rgb) / 0) 100%);
+    mix-blend-mode: screen;
+    will-change: transform;
+    animation:
+        aurora-orbit var(--orbit) linear var(--delay, 0s) infinite var(--dir, normal),
+        aurora-breathe var(--breathe) ease-in-out var(--delay, 0s) infinite alternate;
 }
+
+.blob--magenta { --rgb: 255 0 140; --size: 450px; --r: 125px; --orbit: 19s; --breathe: 7s;  --delay: -3s;  }
+.blob--blue    { --rgb: 0 120 255; --size: 470px; --r: 135px; --orbit: 23s; --breathe: 9s;  --delay: -11s; --dir: reverse; }
+.blob--teal    { --rgb: 0 230 170; --size: 410px; --r: 115px; --orbit: 17s; --breathe: 6s;  --delay: -7s;  }
+.blob--violet  { --rgb: 120 80 255; --size: 370px; --r: 65px;  --orbit: 29s; --breathe: 11s; --delay: -2s;  --dir: reverse; }
+
+@keyframes aurora-orbit {
+    from { transform: rotate(0deg) translateX(var(--r)); }
+    to   { transform: rotate(360deg) translateX(var(--r)); }
+}
+
+@keyframes aurora-breathe {
+    from { scale: 0.82; }
+    to   { scale: 1.12; }
+}
+
+/* Slow colour rays turning behind the portrait */
+.aurora-rays {
+    position: absolute;
+    top: -330px;
+    left: -330px;
+    width: 660px;
+    height: 660px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg at 50% 50%,
+        transparent 0deg,
+        rgba(255, 0, 140, 0.50) 30deg,
+        transparent 70deg,
+        rgba(130, 80, 255, 0.38) 115deg,
+        transparent 150deg,
+        rgba(0, 170, 255, 0.50) 205deg,
+        transparent 250deg,
+        rgba(0, 230, 170, 0.34) 305deg,
+        transparent 345deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 22%, #000 46%, transparent 100%);
+    mask-image: radial-gradient(closest-side, transparent 22%, #000 46%, transparent 100%);
+    mix-blend-mode: screen;
+    will-change: transform;
+    animation: aurora-spin 48s linear infinite;
+}
+
+@keyframes aurora-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Soft column of light rising above the portrait */
+.aurora-rise {
+    position: absolute;
+    left: -260px;
+    bottom: 0;
+    width: 520px;
+    height: 640px;
+    background: radial-gradient(ellipse 50% 100% at 50% 100%,
+        rgba(110, 80, 255, 0.42) 0%,
+        rgba(90, 60, 220, 0.14) 48%,
+        transparent 78%);
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 32%);
+    mask-image: linear-gradient(to top, transparent 0%, #000 32%);
+    mix-blend-mode: screen;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity;
+    animation: aurora-sway 13s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-sway {
+    from { transform: rotate(-7deg) scaleY(0.9); opacity: 0.7; }
+    to   { transform: rotate(7deg)  scaleY(1.08); opacity: 1; }
+}
+
+/* A fine grain keeps the dark gradients from banding */
+.aurora-grain {
+    position: absolute;
+    top: -330px;
+    left: -330px;
+    width: 660px;
+    height: 660px;
+    opacity: 0.07;
+    border-radius: 50%;
+    -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 85%);
+    mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 85%);
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes aurora-in {
+    from { opacity: 0; transform: scale(0.88); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* Text and buttons always sit above the light */
+.hero-copy { position: relative; z-index: 2; }
+
+/* Narrow screens: the stack is tighter, so the light is smaller */
+@media (max-width: 900px) { .hero-aurora { scale: 0.78; } }
+@media (max-width: 560px) { .hero-aurora { scale: 0.56; } }
+
+/* Off-screen: stop animating to save battery */
+.hero-aurora.is-paused,
+.hero-aurora.is-paused * { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-aurora { animation: none; opacity: 1; }
+    .hero-aurora .blob,
+    .aurora-rays,
+    .aurora-rise { animation: none; }
+}
+
+/* =========================================
+   Portrait: click to toggle black & white
+   ========================================= */
+.hero-profile-btn {
+    position: relative;
+    z-index: 1;
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero-profile-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 6px;
+}
+
+.hero-visual:hover .hero-profile-btn { transform: translateY(-6px) scale(1.03); }
+.hero-profile-btn:active { transform: translateY(-2px) scale(0.975); transition-duration: 0.12s; }
 
 .hero-profile {
     position: relative;
+    display: block;
     width: clamp(150px, 16vw, 220px);
+    height: auto;
     aspect-ratio: 1;
     border-radius: 50%;
     object-fit: cover;
     background: #111111;
     border: 1px solid #2b2b2b;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 70px rgba(150, 110, 255, 0.3);
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: box-shadow 0.8s ease;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
-.hero-visual:hover .hero-profile {
-    transform: translateY(-6px) scale(1.03);
+/* Click: the light around the portrait drains to black & white (the photo keeps its colours) */
+.hero-aurora { transition: filter 0.9s ease; }
+
+.hero-visual.is-mono .hero-aurora { filter: grayscale(1) brightness(1.02) contrast(1.05); }
+
+.hero-visual.is-mono .hero-profile {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 70px rgba(255, 255, 255, 0.14);
 }
+
+/* One ring leaves the portrait each time it is clicked */
+.hero-profile-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hero-profile-btn.ping::after { animation: portrait-ping 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@keyframes portrait-ping {
+    from { opacity: 0.8; transform: scale(1); }
+    to   { opacity: 0;   transform: scale(1.45); }
+}
+
 
 .glass-card {
     background: color-mix(in srgb, var(--surface0) 40%, transparent);
@@ -1185,46 +1193,149 @@ th {
 .section-heading h2 { font-size: clamp(1.5rem, 3vw, 2rem); display: inline-block; position: relative; }
 .section-heading h2::after { content: ''; display: block; width: 60px; height: 3px; background: linear-gradient(90deg, var(--mauve), var(--blue)); border-radius: 3px; margin: 10px auto 0; }
 
+/* =========================================
+   Ambient light: a faint pool of light that
+   trails the pointer behind the whole page.
+   Cards are opaque, so it shows in the gaps.
+   ========================================= */
+.ambient-glow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1000px;
+    height: 1000px;
+    margin: -500px 0 0 -500px;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle closest-side, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.022) 45%, transparent 100%),
+        radial-gradient(circle 190px at center, rgba(255, 255, 255, 0.03), transparent 100%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    will-change: transform;
+}
+
+.ambient-glow.is-on { opacity: 1; }
+
+@media (hover: none) { .ambient-glow { display: none; } }
+
+/* =========================================
+   Light field
+   One pointer drives every card in a grid, so
+   light travels across the gutters: the edge of
+   each neighbouring card catches it, the gap
+   between cards glows, and the surface carries
+   only a faint sheen (raise --sheen to taste).
+   ========================================= */
+.light-grid {
+    --gx: -999px;
+    --gy: -999px;
+    --sheen: 0.045;
+    position: relative;
+    isolation: isolate;
+}
+
+/* Glow in the gutters, behind the cards. The box is larger than
+   the grid and its edges are masked out, so it never shows a boundary. */
+.light-grid::before {
+    content: '';
+    position: absolute;
+    inset: -140px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(520px circle at calc(var(--gx) + 140px) calc(var(--gy) + 140px),
+        rgba(255, 255, 255, 0.085) 0%,
+        rgba(255, 255, 255, 0.03) 42%,
+        transparent 72%);
+    -webkit-mask-image:
+        linear-gradient(to right, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 140px, #000 calc(100% - 140px), transparent 100%);
+    mask-composite: intersect;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.light-grid.is-active::before { opacity: 1; }
+
+.light-grid > * {
+    --mx: -999px;
+    --my: -999px;
+    --near: 0;
+    --lift: 0;
+    position: relative;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 0 0 1px rgba(255, 255, 255, calc(var(--near) * 0.04)),
+        0 0 56px -12px rgba(255, 255, 255, calc(var(--near) * 0.11)),
+        0 18px 46px rgba(0, 0, 0, var(--lift));
+}
+
+/* Edge light: a 1px ring revealed only near the pointer */
+.light-grid > *::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(400px circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(205, 213, 255, 0.50) 26%,
+        rgba(150, 160, 255, 0.14) 56%,
+        transparent 76%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Surface sheen: very faint, sits under the text */
+.light-grid > *::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(340px circle at var(--mx) var(--my),
+        rgba(255, 255, 255, var(--sheen)),
+        transparent 72%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.light-grid.is-active > *::before,
+.light-grid.is-active > *::after { opacity: 1; }
+
+.light-grid > * > * { position: relative; z-index: 1; }
+
+@media (hover: none) {
+    .light-grid::before,
+    .light-grid > *::before,
+    .light-grid > *::after { display: none; }
+}
+
 /* Project cards */
 .project-card-enhanced {
-    --edge-x: 50%;
-    --edge-y: 50%;
-    position: relative;
     background: #0a0a0a;
     border-radius: 20px;
     padding: 28px;
     border: 1px solid #1f1f1f;
-    transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+    transition: border-color 0.35s ease, background 0.35s ease;
     display: flex;
     flex-direction: column;
 }
-/* Lit edge: a thin ring masked to the arc nearest the pointer */
-.project-card-enhanced::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: 21px;
-    padding: 2px;
-    background: radial-gradient(160px circle at var(--edge-x) var(--edge-y),
-        #ffffff 0%,
-        rgba(255, 255, 255, 0.98) 22%,
-        rgba(255, 255, 255, 0.55) 48%,
-        rgba(255, 255, 255, 0.16) 68%,
-        transparent 82%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.28s ease;
-    pointer-events: none;
-    z-index: 2;
-}
-.project-card-enhanced.is-lit::before { opacity: 1; }
-.project-card-enhanced > * { position: relative; z-index: 1; }
 .project-card-enhanced:hover {
+    --lift: 0.5;
     background: #0d0d0d;
-    border-color: #333333;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+    border-color: #2e2e2e;
 }
 .project-card-enhanced h3 { margin: 0 0 10px; font-size: 1.15rem; letter-spacing: -0.02em; }
 .project-card-enhanced h3 a { color: #ededed; text-decoration: none; transition: color 0.2s; }
@@ -1238,8 +1349,8 @@ th {
 
 /* Media section cards */
 .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
-.media-card { background: #0a0a0a; border-radius: 20px; padding: 30px; border: 1px solid #1f1f1f; transition: all 0.35s ease; text-align: center; }
-.media-card:hover { transform: translateY(-5px); border-color: #3a3a3a; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+.media-card { background: #0a0a0a; border-radius: 20px; padding: 30px; border: 1px solid #1f1f1f; transition: border-color 0.35s ease, background 0.35s ease; text-align: center; }
+.media-card:hover { --lift: 0.5; border-color: #2e2e2e; background: #0d0d0d; }
 .media-card h3 { margin-top: 0; }
 .media-card h3 a { color: #ededed; text-decoration: none; font-size: 1.2rem; }
 .media-card p { color: var(--subtext); font-size: 0.9rem; }

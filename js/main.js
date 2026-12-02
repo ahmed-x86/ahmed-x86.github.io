@@ -129,164 +129,162 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // 6. Lighting system
-    // A single light layer sits below all content,
-    // so light never lands on a card surface.
+    // 6. Light field
+    // One pointer drives every card in a grid.
+    // Each card receives its own local --mx/--my, so
+    // the glow on its edge reads as one light moving
+    // across the whole grid, not as separate hovers.
     // ==========================================
-    const lightField = document.createElement('div');
-    lightField.className = 'light-field';
-    lightField.setAttribute('aria-hidden', 'true');
-    lightField.innerHTML = `
-        <div class="ambient-glow"></div>
-        <div class="lamp">
-            <div class="lamp__spill"></div>
-            <div class="lamp__wash"></div>
-            <div class="lamp__beam"></div>
-            <div class="lamp__core"></div>
-        </div>`;
-    document.body.prepend(lightField);
-
-    const ambient = lightField.querySelector('.ambient-glow');
-    const lamp = lightField.querySelector('.lamp');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lightGrids = Array.from(document.querySelectorAll('.projects-grid, .media-grid'));
 
-    if (finePointer && !reducedMotion) {
-        // Move the page glow with the pointer on the compositor
-        let ambientFrame = 0;
-        let ambientPoint = null;
+    // Ambient pool of light that trails the pointer behind the page
+    if (finePointer) {
+        const ambient = document.createElement('div');
+        ambient.className = 'ambient-glow';
+        ambient.setAttribute('aria-hidden', 'true');
+        document.body.prepend(ambient);
+
+        const AMBIENT_EASE = reducedMotion ? 1 : 0.09;
+        let aTarget = { x: 0, y: 0 };
+        let aCurrent = { x: 0, y: 0 };
+        let aFrame = 0;
+
+        const aTick = () => {
+            aFrame = 0;
+            aCurrent.x += (aTarget.x - aCurrent.x) * AMBIENT_EASE;
+            aCurrent.y += (aTarget.y - aCurrent.y) * AMBIENT_EASE;
+            const done = Math.abs(aTarget.x - aCurrent.x) < 0.3 && Math.abs(aTarget.y - aCurrent.y) < 0.3;
+            if (done) aCurrent = { ...aTarget };
+            ambient.style.transform = `translate3d(${aCurrent.x}px, ${aCurrent.y}px, 0)`;
+            if (!done) aFrame = requestAnimationFrame(aTick);
+        };
 
         document.addEventListener('pointermove', (e) => {
             if (e.pointerType === 'touch') return;
-            ambientPoint = { x: e.clientX, y: e.clientY };
-            if (!ambientFrame) {
-                ambientFrame = requestAnimationFrame(() => {
-                    ambientFrame = 0;
-                    ambient.style.transform =
-                        `translate3d(${ambientPoint.x - 500}px, ${ambientPoint.y - 500}px, 0)`;
-                });
+            aTarget = { x: e.clientX, y: e.clientY };
+            if (!ambient.classList.contains('is-on')) {
+                aCurrent = { ...aTarget };
+                ambient.classList.add('is-on');
             }
+            if (!aFrame) aFrame = requestAnimationFrame(aTick);
         }, { passive: true });
 
-        const cards = document.querySelectorAll('.project-card-enhanced');
-        const EASE = 0.38;
-        let activeCard = null;
-        let pointer = { x: 0, y: 0 };
-        let target = { x: 0, y: 0, angle: 0 };
-        let current = { x: 0, y: 0, angle: 0 };
-        let animating = false;
+        document.documentElement.addEventListener('pointerleave', () => ambient.classList.remove('is-on'));
+    }
 
-        // Nearest border point and the outward normal of that edge
-        const measure = (card) => {
-            const rect = card.getBoundingClientRect();
-            if (!rect.width || !rect.height) return false;
-
-            const x = Math.min(Math.max(pointer.x - rect.left, 0), rect.width);
-            const y = Math.min(Math.max(pointer.y - rect.top, 0), rect.height);
-
-            const source = [
-                { d: x, px: 0, py: y, angle: 180 },
-                { d: rect.width - x, px: rect.width, py: y, angle: 0 },
-                { d: y, px: x, py: 0, angle: -90 },
-                { d: rect.height - y, px: x, py: rect.height, angle: 90 }
-            ].sort((a, b) => a.d - b.d)[0];
-
-            // The beam leaves perpendicular to the edge it sits on
-            card.style.setProperty('--edge-x', `${source.px}px`);
-            card.style.setProperty('--edge-y', `${source.py}px`);
-
-            // Lamp is fixed-positioned, so use viewport coordinates
-            target = { x: rect.left + source.px, y: rect.top + source.py, angle: source.angle };
-            return true;
-        };
-
-        const paint = () => {
-            lamp.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
-            lamp.style.setProperty('--beam-angle', `${current.angle}deg`);
-        };
-
-        const settle = () => {
-            current = { ...target };
-            paint();
-        };
-
-        const animate = () => {
-            if (!activeCard) { animating = false; return; }
-            if (!measure(activeCard)) { animating = false; return; }
-
-            const dx = target.x - current.x;
-            const dy = target.y - current.y;
-            const da = ((target.angle - current.angle + 540) % 360) - 180;
-
-            current.x += dx * EASE;
-            current.y += dy * EASE;
-            current.angle += da * EASE;
-            paint();
-
-            if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1 && Math.abs(da) < 0.1) {
-                settle();
-                animating = false;
-                return;
-            }
-            requestAnimationFrame(animate);
-        };
-
-        const followLight = () => {
-            if (activeCard && !animating) {
-                animating = true;
-                requestAnimationFrame(animate);
-            }
-        };
-
-        const lightUp = (card, event) => {
-            if (activeCard && activeCard !== card) {
-                activeCard.classList.remove('is-lit');
-            }
-            activeCard = card;
-            pointer = { x: event.clientX, y: event.clientY };
-            card.classList.add('is-lit');
-            lightField.classList.add('is-lit');
-            if (measure(card)) settle();
-        };
-
-        const lightDown = (card) => {
-            card.classList.remove('is-lit');
-            if (activeCard === card) {
-                activeCard = null;
-                lightField.classList.remove('is-lit');
-            }
-        };
-
-        cards.forEach((card) => {
-            card.addEventListener('pointerenter', (e) => {
-                if (e.pointerType === 'touch') return;
-                lightUp(card, e);
-            });
-
-            card.addEventListener('pointermove', (e) => {
-                if (e.pointerType === 'touch' || activeCard !== card) return;
-                pointer = { x: e.clientX, y: e.clientY };
-                followLight();
-            });
-
-            card.addEventListener('pointerleave', () => lightDown(card));
+    if (finePointer && lightGrids.length) {
+        const REACH = 180;                       // px around a grid where the light stays on
+        const HALO = 280;                        // px over which a card's halo fades in
+        const EASE = reducedMotion ? 1 : 0.2;    // 1 = no trailing
+        const fields = lightGrids.map((el) => {
+            el.classList.add('light-grid');
+            return { el, cards: Array.from(el.children), active: false };
         });
 
-        // Keep the lamp attached to the card through scroll and resize
-        const follow = () => {
-            if (!activeCard) return;
-            const rect = activeCard.getBoundingClientRect();
-            const inside = pointer.x >= rect.left && pointer.x <= rect.right &&
-                           pointer.y >= rect.top && pointer.y <= rect.bottom;
-            if (inside) {
-                followLight();
-            } else {
-                lightDown(activeCard);
-            }
+        let hasPointer = false;
+        let target = { x: 0, y: 0 };
+        let current = { x: 0, y: 0 };
+        let frame = 0;
+
+        const paint = () => {
+            // Read every rect first, then write, to avoid layout thrash
+            const reads = fields.map((f) => ({
+                f,
+                rect: f.el.getBoundingClientRect(),
+                cards: f.cards.map((c) => c.getBoundingClientRect())
+            }));
+
+            reads.forEach(({ f, rect, cards }) => {
+                const near = hasPointer &&
+                    current.x > rect.left - REACH && current.x < rect.right + REACH &&
+                    current.y > rect.top - REACH && current.y < rect.bottom + REACH;
+
+                if (near !== f.active) {
+                    f.active = near;
+                    f.el.classList.toggle('is-active', near);
+                    if (!near) f.cards.forEach((card) => card.style.setProperty('--near', '0'));
+                }
+                if (!near) return;
+
+                f.el.style.setProperty('--gx', `${(current.x - rect.left).toFixed(1)}px`);
+                f.el.style.setProperty('--gy', `${(current.y - rect.top).toFixed(1)}px`);
+
+                f.cards.forEach((card, i) => {
+                    const r = cards[i];
+                    card.style.setProperty('--mx', `${(current.x - r.left).toFixed(1)}px`);
+                    card.style.setProperty('--my', `${(current.y - r.top).toFixed(1)}px`);
+
+                    // 1 when the pointer is on the card, fading to 0 at HALO px away
+                    const dx = Math.max(r.left - current.x, 0, current.x - r.right);
+                    const dy = Math.max(r.top - current.y, 0, current.y - r.bottom);
+                    const near = Math.max(0, 1 - Math.hypot(dx, dy) / HALO);
+                    card.style.setProperty('--near', (near * near).toFixed(3));
+                });
+            });
         };
 
-        window.addEventListener('scroll', follow, { passive: true });
-        window.addEventListener('resize', follow);
+        const tick = () => {
+            frame = 0;
+            current.x += (target.x - current.x) * EASE;
+            current.y += (target.y - current.y) * EASE;
+            const settled = Math.abs(target.x - current.x) < 0.2 && Math.abs(target.y - current.y) < 0.2;
+            if (settled) current = { ...target };
+            paint();
+            if (!settled) frame = requestAnimationFrame(tick);
+        };
+
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(tick); };
+
+        document.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            target = { x: e.clientX, y: e.clientY };
+            if (!hasPointer) { hasPointer = true; current = { ...target }; }
+            schedule();
+        }, { passive: true });
+
+        document.documentElement.addEventListener('pointerleave', () => {
+            hasPointer = false;
+            schedule();
+        });
+
+        // A still pointer over moving content still needs fresh coordinates
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+    }
+
+    // ==========================================
+    // 6b. Hero: portrait toggle + aurora lifecycle
+    // ==========================================
+    const heroVisual = document.querySelector('.hero-visual');
+    const portraitBtn = document.querySelector('.hero-profile-btn');
+
+    if (heroVisual && portraitBtn) {
+        portraitBtn.addEventListener('click', () => {
+            const mono = heroVisual.classList.toggle('is-mono');
+            portraitBtn.setAttribute('aria-pressed', String(mono));
+
+            // Restart the one-shot ring so rapid clicks all get feedback
+            portraitBtn.classList.remove('ping');
+            void portraitBtn.offsetWidth;
+            portraitBtn.classList.add('ping');
+        });
+        portraitBtn.addEventListener('animationend', (e) => {
+            if (e.target === portraitBtn) portraitBtn.classList.remove('ping');
+        });
+    }
+
+    // Pause the aurora when it is scrolled out of view or the tab is hidden
+    const aurora = document.querySelector('.hero-aurora');
+    if (aurora && 'IntersectionObserver' in window) {
+        let onScreen = true;
+        const sync = () => aurora.classList.toggle('is-paused', !onScreen || document.hidden);
+        new IntersectionObserver((entries) => {
+            onScreen = entries[0].isIntersecting;
+            sync();
+        }, { threshold: 0 }).observe(heroVisual);
+        document.addEventListener('visibilitychange', sync);
     }
 
     // ==========================================
