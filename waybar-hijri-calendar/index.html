@@ -8,13 +8,13 @@
     <meta name="author" content="Ahmed x86">
     <meta name="robots" content="index, follow">
     <meta property="og:site_name" content="Ahmed x86 Portfolio"> 
-    <meta property="og:title" content="Ahmed x86 | Waybar Hijri Calendar 🌙">
+    <meta property="og:title" content="Ahmed x86 | Waybar Hijri Calendar ">
     <meta property="og:description" content="The most stable Multi-language Hijri calendar module for Waybar. Pure Python, offline caching, and perfectly aligned grids.">
     <meta property="og:image" content="https://ahmed-x86.github.io/screenshot_full_2026-03-11_10-38-13.png"> 
     <meta property="og:url" content="https://ahmed-x86.github.io/waybar-hijri-calendar">
     <meta property="og:type" content="article">
     <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
-    <meta name="page-config" content='{"pageType":"project","titleKey":"hijri-page-title","descKey":"hijri-page-desc","titleDefault":"Ahmed x86 - Waybar Hijri Calendar 🌙","descDefault":"A stable, multi-language Hijri calendar for Linux status bars.","navLinks":[{"href":"https://github.com/ahmed-x86/waybar_hijri_calendar","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <meta name="page-config" content='{"pageType":"project","titleKey":"hijri-page-title","descKey":"hijri-page-desc","titleDefault":"Ahmed x86 - Waybar Hijri Calendar ","descDefault":"A stable, multi-language Hijri calendar for Linux status bars.","navLinks":[{"href":"https://github.com/ahmed-x86/waybar_hijri_calendar","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -37,7 +37,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="hijri-lang-title">🌐 Supported Languages</h2>
+    <h2 data-i18n="hijri-lang-title">Supported Languages</h2>
     <p data-i18n="hijri-lang-desc">Switch language using the <code>-lang</code> flag in your configuration:</p>
     
     <div class="table-container">
@@ -67,7 +67,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="hijri-feat-title">✨ Key Features</h2>
+    <h2 data-i18n="hijri-feat-title">Key Features</h2>
     <ul>
         <li data-i18n="hijri-feat-1"><strong>Multi-language Support:</strong> Choose between 11 languages including Arabic, English, French, German, Italian, Spanish, Turkish, Kurdish, Japanese, Korean, and Indonesian.</li>
         <li data-i18n="hijri-feat-2"><strong>Dynamic Month Length:</strong> Accurately handles 29/30 day months based on Hijri data.</li>
@@ -78,7 +78,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="hijri-install-title">🛠️ Installation & Update</h2>
+    <h2 data-i18n="hijri-install-title">Installation & Update</h2>
     <p data-i18n="hijri-install-desc">Deploy the script directly using this command:</p>
     <div class="code-wrapper">
         <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('mkdir -p ~/.config/waybar/scripts && curl -sSL https://raw.githubusercontent.com/ahmed-x86/waybar_hijri_calendar/main/hijri_waybar.py -o ~/.config/waybar/scripts/hijri_waybar.py && chmod +x ~/.config/waybar/scripts/hijri_waybar.py')">Copy</button>
@@ -86,12 +86,12 @@
     </div>
 
     <div class="warning" data-i18n="hijri-update-warn">
-        <strong>⚠️ Crucial Update Step:</strong> If you are upgrading from an older version, you <b>must</b> clear the old cache file to apply the new format:
+        <strong>Crucial Update Step:</strong> If you are upgrading from an older version, you <b>must</b> clear the old cache file to apply the new format:
         <br><br>
         <code>rm ~/.cache/waybar_hijri_cache.json</code>
     </div>
 
-    <h2 data-i18n="hijri-waybar-title">🖥️ Waybar Configuration</h2>
+    <h2 data-i18n="hijri-waybar-title">Waybar Configuration</h2>
     <p data-i18n="hijri-waybar-desc">Add the following to your <code>config.jsonc</code> (change the lang flag to your preference):</p>
     <div class="code-wrapper">
         <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('&quot;custom/hijri&quot;: {\n    &quot;format&quot;: &quot;{}&quot;,\n    &quot;exec&quot;: &quot;~/.config/waybar/scripts/hijri_waybar.py -lang ar&quot;,\n    &quot;interval&quot;: 3600,\n    &quot;return-type&quot;: &quot;json&quot;,\n    &quot;tooltip&quot;: true\n}')">Copy</button>
@@ -106,7 +106,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="hijri-style-title">🎨 Styling (Themes)</h2>
+    <h2 data-i18n="hijri-style-title">Styling (Themes)</h2>
     <p data-i18n="hijri-style-desc">Choose your favorite theme and add it to your Waybar <code>style.css</code>:</p>
 
     <details>
@@ -226,7 +226,7 @@
     </details>
 
     <div class="note" data-i18n="hijri-perf-tip">
-        <strong>💡 Performance Tip:</strong> The script caches the entire month at <code>~/.cache/waybar_hijri_cache.json</code>. It only makes one API call per month!
+        <strong>Performance Tip:</strong> The script caches the entire month at <code>~/.cache/waybar_hijri_cache.json</code>. It only makes one API call per month!
     </div>
 
     <div class="action-container">

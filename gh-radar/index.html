@@ -15,11 +15,11 @@
     <meta property="og:url" content="https://ahmed-x86.github.io/gh-radar">
     <meta property="og:type" content="article">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Ahmed x86 | gh-radar for Waybar 📡">
+    <meta name="twitter:title" content="Ahmed x86 | gh-radar for Waybar ">
     <meta name="twitter:description" content="A dynamic GitHub monitor for Waybar. Features animations, sound alerts, and manual refresh via Linux signals.">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/ahmed-x86/gh-radar/main/demo.gif">
     <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
-    <meta name="page-config" content='{"pageType":"project","titleKey":"ghradar-page-title","descKey":"ghradar-page-desc","titleDefault":"Ahmed x86 - gh-radar for Waybar 📡","descDefault":"A dynamic and interactive Waybar module that monitors your GitHub activity.","navLinks":[{"href":"https://github.com/ahmed-x86/gh-radar","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <meta name="page-config" content='{"pageType":"project","titleKey":"ghradar-page-title","descKey":"ghradar-page-desc","titleDefault":"Ahmed x86 - gh-radar for Waybar ","descDefault":"A dynamic and interactive Waybar module that monitors your GitHub activity.","navLinks":[{"href":"https://github.com/ahmed-x86/gh-radar","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -43,7 +43,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="ghradar-features-title">✨ Key Features</h2>
+    <h2 data-i18n="ghradar-features-title">Key Features</h2>
     <ul>
         <li data-i18n="ghradar-feat-1"><strong>Animated Ticker:</strong> Waybar text changes dynamically when a new push occurs. It shows the branch and commit message, then the repository name, and finally returns to your username.</li>
         <li data-i18n="ghradar-feat-2"><strong>Audio Alerts:</strong> Plays a retro notification sound instantly upon detecting a new push.</li>
@@ -57,7 +57,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="ghradar-install-title">🛠️ Installation & Setup</h2>
+    <h2 data-i18n="ghradar-install-title">Installation & Setup</h2>
     
     <h3 data-i18n="ghradar-install-step1">1. Clone & Copy Files</h3>
     <div class="code-wrapper">
@@ -104,7 +104,7 @@ GITHUB_PAT=your_personal_access_token_here</code></pre>
 
     <hr class="section-divider">
 
-    <h2 data-i18n="ghradar-usage-title">⚙️ Usage & Arguments</h2>
+    <h2 data-i18n="ghradar-usage-title">Usage & Arguments</h2>
     <p data-i18n="ghradar-usage-desc">The script supports arguments to customize its behavior:</p>
     <ul>
         <li data-i18n="ghradar-usage-arg1"><code>my_repos_only</code>: Only triggers alerts for repositories you own (ignores activity from other repos you watch/star).</li>
@@ -122,12 +122,12 @@ github_radar.py my_repos_only -t 0 -icon 5 # Tracks only your repos, manual refr
 
     <hr class="section-divider">
 
-    <h2 data-i18n="ghradar-waybar-title">🖥️ Waybar Configuration</h2>
+    <h2 data-i18n="ghradar-waybar-title">Waybar Configuration</h2>
 
     <h3 data-i18n="ghradar-waybar-step1">1. Module Configuration (<code>config.jsonc</code>)</h3>
     
     <blockquote class="note" style="border-color: #a6e3a1; background-color: rgba(166, 227, 161, 0.1);">
-        <strong data-i18n="ghradar-pro-tip">💡 Pro Tip:</strong> <span data-i18n="ghradar-pro-tip-desc">Add <code>"reload_style_on_change": true,</code> at the very top of your Waybar config file. This allows Waybar to instantly apply changes when you edit the config or style files without needing a manual restart!</span>
+        <strong data-i18n="ghradar-pro-tip">Pro Tip:</strong><span data-i18n="ghradar-pro-tip-desc">Add <code>"reload_style_on_change": true,</code> at the very top of your Waybar config file. This allows Waybar to instantly apply changes when you edit the config or style files without needing a manual restart!</span>
     </blockquote>
 
     <p data-i18n="ghradar-waybar-desc1">Add this module to your Waybar config file (under <code>modules-left</code>, <code>modules-center</code>, or <code>modules-right</code>):</p>

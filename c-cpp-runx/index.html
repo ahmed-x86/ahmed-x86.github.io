@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://ahmed-x86.github.io/c-cpp-runx">
     <meta property="og:site_name" content="Ahmed x86 Portfolio">
-    <meta property="og:title" content="Ahmed x86 | C/C++ RunX 🚀">
+    <meta property="og:title" content="Ahmed x86 | C/C++ RunX ">
     <meta property="og:description" content="Instantly build, execute, and cross-compile C/C++ inside VS Code. Features real-time error tracking, Build Profiles (-O3 -s), and Wine integration for Linux users.">
     <meta property="og:url" content="https://ahmed-x86.github.io/c-cpp-runx">
     <meta property="og:type" content="website">
@@ -20,11 +20,11 @@
     <meta property="og:image:height" content="512">
     <meta property="og:image:alt" content="C/C++ RunX Extension Logo">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Ahmed x86 | C/C++ RunX for VS Code 🚀">
+    <meta name="twitter:title" content="Ahmed x86 | C/C++ RunX for VS Code ">
     <meta name="twitter:description" content="The fastest way to build, run, and analyze C/C++ code. Smart diagnostics, multi-compiler support (GCC/TCC), and Wine simulation out of the box.">
     <meta name="twitter:image" content="https://ahmed-x86.github.io/icon.png">
     <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
-    <meta name="page-config" content='{"pageType":"project","titleKey":"runx-page-title","descKey":"runx-page-desc","titleDefault":"Ahmed x86 - C/C++ RunX ⚡","descDefault":"The ultimate VS Code extension to compile, run, and cross-compile C/C++.","navLinks":[{"href":"https://github.com/ahmed-x86/c_cpp_runx","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"},{"href":"https://marketplace.visualstudio.com/items?itemName=ahmed-x86.c-cpp-runx","text":"VS Code Marketplace","i18nKey":"nav-marketplace","target":"_blank"}]}'>
+    <meta name="page-config" content='{"pageType":"project","titleKey":"runx-page-title","descKey":"runx-page-desc","titleDefault":"Ahmed x86 - C/C++ RunX ","descDefault":"The ultimate VS Code extension to compile, run, and cross-compile C/C++.","navLinks":[{"href":"https://github.com/ahmed-x86/c_cpp_runx","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"},{"href":"https://marketplace.visualstudio.com/items?itemName=ahmed-x86.c-cpp-runx","text":"VS Code Marketplace","i18nKey":"nav-marketplace","target":"_blank"}]}'>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -55,7 +55,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="asm-features-title">✨ Key Features</h2>
+    <h2 data-i18n="asm-features-title">Key Features</h2>
     <ul>
         <li><strong>Smart Syntax Checking (New!):</strong> Automatically checks C/C++ syntax in the background before execution. Finds errors early and highlights them with precise red squiggles, keeping your terminal clean!</li>
         <li><strong>Build Profiles (New!):</strong> Instantly switch between <strong>Normal</strong> and <strong>Release (-O3 -s)</strong> modes to generate highly optimized, lightweight executables.</li>
@@ -67,16 +67,16 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="asm-install-title">🛠️ Requirements & Dependencies</h2>
+    <h2 data-i18n="asm-install-title">Requirements & Dependencies</h2>
     
     <p>For the extension to work properly across all its features (including Cross-Compilation), you must install the core compilers (GCC/G++, TCC) and Windows emulators (Wine/MinGW).</p>
 
-    <h3 style="margin-top: 30px;">🪟 Windows</h3>
+    <h3 style="margin-top: 30px;">Windows</h3>
     <p>Install MSYS2 and use pacman to get the GCC toolchain.</p>
     
     <div class="action-container" style="text-align: left; margin-bottom: 15px;">
         <a href="https://www.msys2.org/" target="_blank" class="btn-link" style="background-color: #E34F26; color: white;" data-i18n="asm-btn-download-msys">
-            🪟 Download MSYS2 (Official Site)
+            Download MSYS2 (Official Site)
         </a>
     </div>
 
@@ -85,14 +85,14 @@
 <pre><code>pacman -S mingw-w64-ucrt-x86_64-gcc make</code></pre>
     </div>
 
-    <h3 style="margin-top: 30px;">🍎 macOS Dependencies</h3>
+    <h3 style="margin-top: 30px;">macOS Dependencies</h3>
     <p>Use Homebrew to install the required compilers and Wine for cross-platform simulation.</p>
     <div class="code-wrapper" style="margin-bottom: 20px;">
         <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('brew install gcc tcc mingw-w64 wine')">Copy</button>
 <pre><code>brew install gcc tcc mingw-w64 wine</code></pre>
     </div>
 
-    <h3>🐧 GNU/Linux Dependencies</h3>
+    <h3>GNU/Linux Dependencies</h3>
     <p>Choose your Linux distribution below to install the required tools (<code>gcc</code>, <code>tcc</code>, <code>mingw-w64</code>, and <code>wine</code>).</p>
 
     <details open>
@@ -169,7 +169,7 @@
 
     <hr class="section-divider">
     
-    <h2 data-i18n="asm-templates-title">📜 Built-in Snippets</h2>
+    <h2 data-i18n="asm-templates-title">Built-in Snippets</h2>
     <p>Type the prefix in a <code>.c</code> or <code>.cpp</code> file and hit <code>Tab</code> for instant boilerplate code!</p>
 
     <table style="width: 100%; text-align: left; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; background-color: rgba(0,0,0,0.2);">
@@ -197,7 +197,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="asm-usage-title">⚙️ How to Use</h2>
+    <h2 data-i18n="asm-usage-title">How to Use</h2>
     <ol>
         <li>Open any <code>.c</code> or <code>.cpp</code> file in VS Code.</li>
         <li><strong>Quick Run:</strong> Click the Play button top-right or use the command palette to <code>Run C</code> or <code>Run C++</code>.</li>
@@ -216,13 +216,13 @@
     
     <div class="action-container" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
         <a href="https://marketplace.visualstudio.com/items?itemName=ahmed-x86.c-cpp-runx" target="_blank" class="btn-link" data-i18n="asm-btn-store">
-            ⬇️ Download from VS Code Store
+            Download from VS Code Store
         </a>
         <a href="https://open-vsx.org/extension/ahmed-x86/c-cpp-runx" target="_blank" class="btn-link">
-            ⬇️ Download for VSCodium (Open VSX)
+            Download for VSCodium (Open VSX)
         </a>
         <a href="https://github.com/ahmed-x86/c-cpp-runx" target="_blank" class="btn-link" data-i18n="asm-btn-repo">
-            ⭐ View GitHub Repository
+            View GitHub Repository
         </a>
     </div>
 

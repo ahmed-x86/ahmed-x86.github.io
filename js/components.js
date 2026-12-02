@@ -33,15 +33,15 @@ const Components = (() => {
         </div>`;
 
     const themeButtons = [
-        { name: 'mocha',      label: '☕ Default Mocha',    style: '' },
-        { name: 'latte',      label: '☀️ Pure Light',       style: 'background-color:#ffffff;color:#000;' },
-        { name: 'oled',       label: '🌑 OLED Black',       style: 'background-color:#000000;color:#fff;border:1px solid #333;' },
-        { name: 'hacker',     label: '💻 Hacker Green',     style: 'background-color:#0d0d0d;color:#00ff41;' },
-        { name: 'cyberpunk',  label: '🦄 Cyberpunk Neon',   style: 'background-color:#2b213a;color:#ff003c;' },
-        { name: 'dracula',    label: '🎨 Dracula',          style: 'background-color:#282a36;color:#bd93f9;' },
-        { name: 'nord',       label: '❄️ Nord Frost',       style: 'background-color:#2E3440;color:#88C0D0;' },
-        { name: 'gruvbox',    label: '📦 Gruvbox Retro',    style: 'background-color:#282828;color:#fabd2f;' },
-        { name: 'tokyonight', label: '🌃 Tokyo Night',      style: 'background-color:#1a1b26;color:#7aa2f7;' }
+        { name: 'mocha', label: ' Default Mocha', style: '' },
+        { name: 'latte', label: ' Pure Light', style: 'background-color:#ffffff;color:#000;' },
+        { name: 'oled', label: ' OLED Black', style: 'background-color:#000000;color:#fff;border:1px solid #333;' },
+        { name: 'hacker', label: ' Hacker Green', style: 'background-color:#0d0d0d;color:#00ff41;' },
+        { name: 'cyberpunk', label: ' Cyberpunk Neon', style: 'background-color:#2b213a;color:#ff003c;' },
+        { name: 'dracula', label: ' Dracula', style: 'background-color:#282a36;color:#bd93f9;' },
+        { name: 'nord', label: ' Nord Frost', style: 'background-color:#2E3440;color:#88C0D0;' },
+        { name: 'gruvbox', label: ' Gruvbox Retro', style: 'background-color:#282828;color:#fabd2f;' },
+        { name: 'tokyonight', label: ' Tokyo Night', style: 'background-color:#1a1b26;color:#7aa2f7;' }
     ];
 
     const themeModalHTML = `
@@ -71,7 +71,6 @@ const Components = (() => {
                     <button type="submit" class="submit-btn" data-i18n="feedback-submit">Submit Feedback</button>
                 </form>
                 <div id="trashMessage" class="trash-message-box">
-                    <h2 class="trash-icon">🗑️</h2>
                     <p class="trash-text">لقد تم استقبال ردك وسيتم إرمائه في سلة الزبالة في أقرب وقت.</p>
                 </div>
             </div>
@@ -94,9 +93,8 @@ const Components = (() => {
     }
 
     function buildNav(config) {
-        const menuBtn = `<div style="position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 20px; z-index: 1000;">
-            <span class="menu-btn" onclick="toggleSidebar()">☰</span>
-        </div>`;
+        const brand = `<a href="/" class="brand-mark" aria-label="Home"></a>`;
+        const menuBtn = `<div class="nav-menu"><span class="menu-btn" onclick="toggleSidebar()">Menu</span></div>`;
 
         let linksHtml = '';
         if (config.pageType === 'home') {
@@ -107,23 +105,30 @@ const Components = (() => {
                 <a href="https://github.com/ahmed-x86" target="_blank" data-i18n="nav-github">GitHub</a>`;
         } else {
             const links = config.navLinks || [];
-            const backLink = `<a href="/" data-i18n="nav-back-home">← Back to Home</a>`;
+            const backLink = `<a href="/" data-i18n="nav-home">Home</a>`;
             const extraLinks = links.map(l =>
                 `<a href="${l.href}"${l.target ? ` target="${l.target}"` : ''}${l.i18nKey ? ` data-i18n="${l.i18nKey}"` : ''}>${l.text}</a>`
             ).join('\n    ');
             linksHtml = backLink + '\n    ' + extraLinks;
         }
 
-        // تم إزالة style="position: relative;" للسماح بـ sticky
+        const actions = `
+            <div class="nav-actions">
+                <a href="https://github.com/ahmed-x86" target="_blank" class="nav-pill" data-i18n="nav-github">GitHub</a>
+                <a href="/signin" class="nav-pill solid" data-i18n="nav-signin">Sign In</a>
+            </div>`;
+
         return `<nav>
+            ${brand}
             ${menuBtn}
             ${linksHtml}
+            ${actions}
         </nav>`;
     }
 
     function buildFooter(config) {
         const footerKey = config.footerKey || 'footer-text';
-        const footerText = config.footerDefault || '© 2026 Ahmed x86 • Built on Arch Linux ❄️';
+        const footerText = config.footerDefault || '© 2026 Ahmed x86 • Built on Arch Linux ';
         return `<footer>
     <p data-i18n="${footerKey}">${footerText}</p>
 </footer>`;

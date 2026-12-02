@@ -1,7 +1,7 @@
 
-<h1 align="center">🍙 Ahmed x86 (ahmedx86)</h1>
+<h1 align="center">Ahmed x86 (ahmedx86)</h1>
 <p align="center">
-  <strong>Cyber Security Student | Linux Enthusiast | Open Source Developer</strong>
+  <strong>Computer Science Student | Linux Enthusiast | Open Source Developer</strong>
 </p>
 
 <p align="center">
@@ -13,43 +13,43 @@
 
 ---
 
-## 👨‍💻 About Me
-I am **Ahmed**, a student of Computers and Information Systems specializing in low-level programming and system customization. My passion lies in crafting the perfect Linux desktop experience and securing systems.
+## About Me
+I am **Ahmed**, a student of Computers and Information Systems specializing in low-level programming and system customization. My passion lies in crafting the perfect Linux desktop experience.
 
-- 🛠️ **Arch Linux** is my daily driver.
-- 🐚 I spend most of my time in a terminal and building **Hyprland** rices.
-- 🛡️ Exploring the depths of **Cyber Security** and Network Analysis.
-- 🏗️ Building tools with **Python, Bash,** and **x86 Assembly**.
+- **Arch Linux** is my daily driver.
+- I spend most of my time in a terminal and building **Hyprland** rices.
+- Exploring **Network Analysis**.
+- Building tools with **Python, Bash,** and **x86 Assembly**.
 
 ---
 
-## 🚀 Featured Projects
+## Featured Projects
 
 | Project | Description | Links |
 | :--- | :--- | :--- |
-| **🌙 Waybar Hijri** | Stable, offline-capable Hijri calendar for Waybar with RTL fixes. | [🌐 Web](https://ahmed-x86.github.io/waybar_hijri_calendar.html) • [📦 Repo](https://github.com/ahmed-x86/waybar_hijri_calendar) |
-| **📡 gh-radar** | Real-time GitHub activity monitor with animated tickers and audio alerts. | [🌐 Web](https://ahmed-x86.github.io/gh_radar.html) • [📦 Repo](https://github.com/ahmed-x86/gh-radar) |
-| **💻 ASM Env** | Professional Assembly (x86) environment for VS Code/Codium. | [🌐 Web](https://ahmed-x86.github.io/asm_env.html) • [📦 Repo](https://github.com/ahmed-x86/asm) |
-| **📱 Mobile Indicator** | Android battery status for Waybar via KDE Connect. | [🌐 Web](https://ahmed-x86.github.io/Mobile_Charge_Indicator_Waybar.html) • [📦 Repo](https://github.com/ahmed-x86/mobile_charge_indicator_waybar) |
+| **Waybar Hijri** | Stable, offline-capable Hijri calendar for Waybar with RTL fixes. | [Web](https://ahmed-x86.github.io/waybar_hijri_calendar.html) • [Repo](https://github.com/ahmed-x86/waybar_hijri_calendar) |
+| **gh-radar** | Real-time GitHub activity monitor with animated tickers and audio alerts. | [Web](https://ahmed-x86.github.io/gh_radar.html) • [Repo](https://github.com/ahmed-x86/gh-radar) |
+| **ASM Env** | Professional Assembly (x86) environment for VS Code/Codium. | [Web](https://ahmed-x86.github.io/asm_env.html) • [Repo](https://github.com/ahmed-x86/asm) |
+| **Mobile Indicator** | Android battery status for Waybar via KDE Connect. | [Web](https://ahmed-x86.github.io/Mobile_Charge_Indicator_Waybar.html) • [Repo](https://github.com/ahmed-x86/mobile_charge_indicator_waybar) |
 
 ---
 
-## 🎨 My Dotfiles & Wallpapers
+## My Dotfiles & Wallpapers
 I believe in "Aesthetics with Functionality". You can explore my full setup and download curated wallpapers:
 
-* 📂 **[Hyprland Dotfiles](https://ahmed-x86.github.io/hyprland_dotfiles.html):** Minimal, Catppuccin-themed, and production-ready.
-* 🖼️ **[Wallpaper Gallery](https://ahmed-x86.github.io/wallpaper.html):** A collection of 4K, Lofi, and Arch-centric backgrounds.
+* **[Hyprland Dotfiles](https://ahmed-x86.github.io/hyprland_dotfiles.html):** Minimal, Catppuccin-themed, and production-ready.
+* **[Wallpaper Gallery](https://ahmed-x86.github.io/wallpaper.html):** A collection of 4K, Lofi, and Arch-centric backgrounds.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 - **Languages:**  `Bash`, `C++`, `x86 Assembly`
 - **Tools:** `Neovim`, `VS Code`, `GDB`, `Wireshark`, `Kitty`
-- **Interests:** `System Ricing`, `Network Security`, `Automation`
+- **Interests:** `System Ricing`, `Network Analysis`, `Automation`
 
 ---
 
-## 🤝 Connect with Me
+## Connect with Me
 - **Website:** [ahmed-x86.github.io](https://ahmed-x86.github.io/)
 - **GitHub:** [@ahmed-x86](https://github.com/ahmed-x86)
 
@@ -57,5 +57,5 @@ I believe in "Aesthetics with Functionality". You can explore my full setup and 
   <br>
   <img src="https://img.shields.io/badge/I_USE_ARCH_BTW-1793D1?style=for-the-badge&logo=arch-linux&logoColor=white" alt="Arch btw">
   <br>
-  <i>Built with ❄️ on Arch Linux | © 2026 Ahmed x86</i>
+  <i>Built on Arch Linux | © 2026 Ahmed x86</i>
 </p>

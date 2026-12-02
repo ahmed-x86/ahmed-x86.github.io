@@ -129,31 +129,165 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // 6. Global Glow Effect (C++ Lerp Replica)
+    // 6. Lighting system
+    // A single light layer sits below all content,
+    // so light never lands on a card surface.
     // ==========================================
-    let targetX = window.innerWidth / 2;
-    let targetY = window.innerHeight / 2;
-    let currentX = targetX;
-    let currentY = targetY;
+    const lightField = document.createElement('div');
+    lightField.className = 'light-field';
+    lightField.setAttribute('aria-hidden', 'true');
+    lightField.innerHTML = `
+        <div class="ambient-glow"></div>
+        <div class="lamp">
+            <div class="lamp__spill"></div>
+            <div class="lamp__wash"></div>
+            <div class="lamp__beam"></div>
+            <div class="lamp__core"></div>
+        </div>`;
+    document.body.prepend(lightField);
 
-    // Track mouse globally
-    document.addEventListener('mousemove', (e) => {
-        targetX = e.clientX;
-        targetY = e.clientY;
-    });
+    const ambient = lightField.querySelector('.ambient-glow');
+    const lamp = lightField.querySelector('.lamp');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Smooth animation loop
-    function animateGlow() {
-        currentX += (targetX - currentX) * 0.08;
-        currentY += (targetY - currentY) * 0.08;
+    if (finePointer && !reducedMotion) {
+        // Move the page glow with the pointer on the compositor
+        let ambientFrame = 0;
+        let ambientPoint = null;
 
-        // Apply coordinates to document root
-        document.documentElement.style.setProperty('--mouse-x', `${currentX}px`);
-        document.documentElement.style.setProperty('--mouse-y', `${currentY}px`);
+        document.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            ambientPoint = { x: e.clientX, y: e.clientY };
+            if (!ambientFrame) {
+                ambientFrame = requestAnimationFrame(() => {
+                    ambientFrame = 0;
+                    ambient.style.transform =
+                        `translate3d(${ambientPoint.x - 500}px, ${ambientPoint.y - 500}px, 0)`;
+                });
+            }
+        }, { passive: true });
 
-        requestAnimationFrame(animateGlow);
+        const cards = document.querySelectorAll('.project-card-enhanced');
+        const EASE = 0.38;
+        let activeCard = null;
+        let pointer = { x: 0, y: 0 };
+        let target = { x: 0, y: 0, angle: 0 };
+        let current = { x: 0, y: 0, angle: 0 };
+        let animating = false;
+
+        // Nearest border point and the outward normal of that edge
+        const measure = (card) => {
+            const rect = card.getBoundingClientRect();
+            if (!rect.width || !rect.height) return false;
+
+            const x = Math.min(Math.max(pointer.x - rect.left, 0), rect.width);
+            const y = Math.min(Math.max(pointer.y - rect.top, 0), rect.height);
+
+            const source = [
+                { d: x, px: 0, py: y, angle: 180 },
+                { d: rect.width - x, px: rect.width, py: y, angle: 0 },
+                { d: y, px: x, py: 0, angle: -90 },
+                { d: rect.height - y, px: x, py: rect.height, angle: 90 }
+            ].sort((a, b) => a.d - b.d)[0];
+
+            // The beam leaves perpendicular to the edge it sits on
+            card.style.setProperty('--edge-x', `${source.px}px`);
+            card.style.setProperty('--edge-y', `${source.py}px`);
+
+            // Lamp is fixed-positioned, so use viewport coordinates
+            target = { x: rect.left + source.px, y: rect.top + source.py, angle: source.angle };
+            return true;
+        };
+
+        const paint = () => {
+            lamp.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
+            lamp.style.setProperty('--beam-angle', `${current.angle}deg`);
+        };
+
+        const settle = () => {
+            current = { ...target };
+            paint();
+        };
+
+        const animate = () => {
+            if (!activeCard) { animating = false; return; }
+            if (!measure(activeCard)) { animating = false; return; }
+
+            const dx = target.x - current.x;
+            const dy = target.y - current.y;
+            const da = ((target.angle - current.angle + 540) % 360) - 180;
+
+            current.x += dx * EASE;
+            current.y += dy * EASE;
+            current.angle += da * EASE;
+            paint();
+
+            if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1 && Math.abs(da) < 0.1) {
+                settle();
+                animating = false;
+                return;
+            }
+            requestAnimationFrame(animate);
+        };
+
+        const followLight = () => {
+            if (activeCard && !animating) {
+                animating = true;
+                requestAnimationFrame(animate);
+            }
+        };
+
+        const lightUp = (card, event) => {
+            if (activeCard && activeCard !== card) {
+                activeCard.classList.remove('is-lit');
+            }
+            activeCard = card;
+            pointer = { x: event.clientX, y: event.clientY };
+            card.classList.add('is-lit');
+            lightField.classList.add('is-lit');
+            if (measure(card)) settle();
+        };
+
+        const lightDown = (card) => {
+            card.classList.remove('is-lit');
+            if (activeCard === card) {
+                activeCard = null;
+                lightField.classList.remove('is-lit');
+            }
+        };
+
+        cards.forEach((card) => {
+            card.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'touch') return;
+                lightUp(card, e);
+            });
+
+            card.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch' || activeCard !== card) return;
+                pointer = { x: e.clientX, y: e.clientY };
+                followLight();
+            });
+
+            card.addEventListener('pointerleave', () => lightDown(card));
+        });
+
+        // Keep the lamp attached to the card through scroll and resize
+        const follow = () => {
+            if (!activeCard) return;
+            const rect = activeCard.getBoundingClientRect();
+            const inside = pointer.x >= rect.left && pointer.x <= rect.right &&
+                           pointer.y >= rect.top && pointer.y <= rect.bottom;
+            if (inside) {
+                followLight();
+            } else {
+                lightDown(activeCard);
+            }
+        };
+
+        window.addEventListener('scroll', follow, { passive: true });
+        window.addEventListener('resize', follow);
     }
-    animateGlow();
 
     // ==========================================
     // 7. RippleButton Effect (C++ Replica)

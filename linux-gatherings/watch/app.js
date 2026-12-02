@@ -77,7 +77,7 @@ function renderPage(session, allSessions, lang) {
     if (session.timestamps && session.timestamps.length > 0) {
         descHtml += `
         <details class="timestamps-list">
-            <summary style="cursor: pointer; font-weight: bold; color: var(--mauve);">⏱️ Timestamps</summary>
+            <summary style="cursor: pointer; font-weight: bold; color: var(--mauve);">Timestamps</summary>
             <ul>
                 ${session.timestamps.map(ts => `<li>${ts.time} ${ts.label}</li>`).join('')}
             </ul>

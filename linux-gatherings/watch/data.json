@@ -33,30 +33,30 @@
         "en": {
           "paragraphs": [
             "In this video, we'll discover the absolute easiest way to install <strong>Zorin OS</strong> step-by-step!",
-            "If you're thinking about switching from Windows to the Linux world and searching for smoothness and speed, this system is your best gateway. (And even if we're Arch enthusiasts, we have to give user-friendly systems a chance for beginners! 😉)"
+            "If you're thinking about switching from Windows to the Linux world and searching for smoothness and speed, this system is your best gateway. (And even if we're Arch enthusiasts, we have to give user-friendly systems a chance for beginners! )"
           ],
-          "topics_title": "📍 <strong>What we will cover:</strong>",
+          "topics_title": " <strong>What we will cover:</strong>",
           "topics": [
             "• Preparing the system environment.",
             "• Essential pre-installation tweaks.",
             "• The full installation process for daily use."
           ],
-          "support_title": "🔔 <strong>Support the Channel:</strong>",
+          "support_title": " <strong>Support the Channel:</strong>",
           "support_desc": "Don't forget to <strong>subscribe</strong> and hit the <strong>Like</strong> button if this guide helped you! What is your favorite Linux distribution? Let us know in the comments!",
           "footer_message": "Enjoy the session!"
         },
         "ar": {
           "paragraphs": [
             "في هذا الفيديو، سنكتشف معاً أسهل طريقة على الإطلاق لتثبيت نظام <strong>Zorin OS</strong> خطوة بخطوة!",
-            "إذا كنت تفكر في الانتقال من ويندوز إلى عالم لينكس وتبحث عن السلاسة والسرعة، فهذا النظام هو بوابتك الأفضل. (وحتى لو كنا من عشاق Arch، يجب أن نعطي الأنظمة الصديقة للمستخدم فرصة للمبتدئين! 😉)"
+            "إذا كنت تفكر في الانتقال من ويندوز إلى عالم لينكس وتبحث عن السلاسة والسرعة، فهذا النظام هو بوابتك الأفضل. (وحتى لو كنا من عشاق Arch، يجب أن نعطي الأنظمة الصديقة للمستخدم فرصة للمبتدئين! )"
           ],
-          "topics_title": "📍 <strong>ماذا سنغطي في هذا المجلس؟</strong>",
+          "topics_title": " <strong>ماذا سنغطي في هذا المجلس؟</strong>",
           "topics": [
             "• تجهيز بيئة النظام.",
             "• تعديلات ضرورية قبل البدء بالتثبيت.",
             "• عملية التثبيت الكاملة للاستخدام اليومي."
           ],
-          "support_title": "🔔 <strong>ادعم القناة:</strong>",
+          "support_title": " <strong>ادعم القناة:</strong>",
           "support_desc": "لا تنسَ <strong>الاشتراك</strong> والضغط على زر <strong>الإعجاب</strong> إذا أفادك هذا الشرح! ما هي توزيعة لينكس المفضلة لديك؟ أخبرنا في التعليقات!",
           "footer_message": "مشاهدة ممتعة!"
         }
@@ -106,7 +106,7 @@
             "Welcome to the second session of our Linux mastery series. In this video, we break the fear barrier of the \"black screen\" and move to an advanced level in file management and system handling using the Command Line Interface (CLI).",
             "If you think the Terminal is just a tool for writing simple commands, this video will completely change your mind! We will explore how commands can save you hours of manual work, and how we performed quick video editing and modifications using <strong>ffmpeg</strong> and <strong>ffprobe</strong> right from the heart of Arch Linux."
           ],
-          "topics_title": "📍 <strong>What you will learn in this session?</strong>",
+          "topics_title": " <strong>What you will learn in this session?</strong>",
           "topics": [
             "• Secrets of fast handling of large folders and files.",
             "• Reviewing video data and technical files with pinpoint accuracy.",
@@ -122,7 +122,7 @@
             "أهلاً بكم في المجلس الثاني من سلسلة احتراف لينكس. في هذا الفيديو، نكسر حاجز الخوف من \"الشاشة السوداء\" وننتقل لمستوى متقدم في إدارة الملفات والتعامل مع النظام باستخدام واجهة سطر الأوامر (CLI).",
             "إذا كنت تظن أن التيرمنال مجرد أداة لكتابة أوامر بسيطة، فهذا الفيديو سيغير رأيك تماماً! سنستكشف كيف يمكن للأوامر أن توفر عليك ساعات من العمل اليدوي، وكيف قمنا بعمليات مونتاج وتعديل سريعة للفيديو باستخدام <strong>ffmpeg</strong> و <strong>ffprobe</strong> من قلب نظام Arch Linux."
           ],
-          "topics_title": "📍 <strong>ماذا ستتعلم في هذا المجلس؟</strong>",
+          "topics_title": " <strong>ماذا ستتعلم في هذا المجلس؟</strong>",
           "topics": [
             "• أسرار التعامل السريع مع المجلدات والملفات الضخمة.",
             "• استعراض بيانات الفيديو والملفات التقنية بدقة متناهية.",
@@ -176,7 +176,7 @@
             "Welcome to the third session! In this lesson, we dive deep into the Linux system to understand how software is built and distributed, and the secret behind the differences in package managers across distributions.",
             "If you want to understand what happens behind the scenes when you type an installation command in the terminal, this session is for you."
           ],
-          "topics_title": "📍 <strong>Session Topics:</strong>",
+          "topics_title": " <strong>Session Topics:</strong>",
           "topics": [
             "• <strong>Core Package Managers:</strong> How <code>apt</code> (Debian/Ubuntu), <code>dnf</code> (Fedora), and the giant <code>pacman</code> (Arch) work.",
             "• <strong>Decoding File Formats:</strong> What is the fundamental difference between <code>deb</code>, <code>rpm</code>, and the fast <code>pkg.zst</code> format?",
@@ -192,11 +192,11 @@
             "أهلاً بكم في المجلس الثالث! في هذا الدرس، نغوص في أعماق نظام لينكس لنفهم كيف يتم بناء وتوزيع البرامج، وما هو السر وراء اختلاف مدراء الحزم بين التوزيعات.",
             "إذا كنت تريد أن تفهم ما يحدث خلف الكواليس عندما تكتب أمر التثبيت في التيرمنال، فهذا المجلس مخصص لك."
           ],
-          "topics_title": "📍 <strong>محاور المجلس:</strong>",
+          "topics_title": " <strong>محاور المجلس:</strong>",
           "topics": [
             "• <strong>مدراء الحزم الأساسية:</strong> كيف تعمل <code>apt</code> (دبيان/أوبونتو)، <code>dnf</code> (فيدورا)، والعملاق <code>pacman</code> الخاص بـ Arch.",
-            "• <strong>فك شفرة صيغ الملفات:</strong> ما الفرق الجوهري بين <code>deb</code>، <code>rpm</code>، وصيغة <code>pkg.zst</code> السريعة؟",
-            "• <strong>التطبيقات الشاملة (Universal Packages):</strong> متى نستخدم <code>Flatpak</code>؟ ولماذا يكره البعض <code>Snap</code>؟ وما هي ميزة <code>AppImage</code>؟",
+            "• <strong>فك شفرة صيغ الملفات:</strong> ما الفرق الجوهري بين <code>deb</code> ، <code>rpm</code> ، وصيغة <code>pkg.zst</code> السريعة؟",
+            "• <strong>التطبيقات الشاملة (Universal Packages):</strong> متى نستخدم <code>Flatpak</code> ؟ ولماذا يكره البعض <code>Snap</code> ؟ وما هي ميزة <code>AppImage</code> ؟",
             "• <strong>نواة النظام:</strong> ما هو ملف الـ <code>ELF</code> وكيف يقرأ لينكس الملفات التنفيذية؟"
           ],
           "support_title": "",
@@ -243,10 +243,10 @@
       "description": {
         "en": {
           "paragraphs": [
-            "Welcome to the fourth session of the Arch Linux gathering! 🐧 In this session, we dive deep into the heart of the Linux operating system to understand the Linux File System Hierarchy. If you are wondering where programs are installed? Where are system settings saved? And what is the difference between directories like /bin and /sbin or /usr and /opt? Then this video is your comprehensive guide.",
+            "Welcome to the fourth session of the Arch Linux gathering! In this session, we dive deep into the heart of the Linux operating system to understand the Linux File System Hierarchy. If you are wondering where programs are installed? Where are system settings saved? And what is the difference between directories like /bin and /sbin or /usr and /opt? Then this video is your comprehensive guide.",
             "Understanding system paths is the key to mastering Linux (whether you use Arch or any other distribution), giving you full control over your machine away from the chaos of closed systems."
           ],
-          "topics_title": "📍 <strong>In this video we discussed:</strong>",
+          "topics_title": " <strong>In this video we discussed:</strong>",
           "topics": [
             "• A complete breakdown of the Root Directory ( / ).",
             "• Core system paths and boot files (Boot & Kernels).",
@@ -262,7 +262,7 @@
             "مرحباً بكم في المجلس الرابع! في هذه الجلسة، نغوص عميقاً في قلب نظام التشغيل لينكس لفهم هيكلة نظام ملفات لينكس (Linux File System Hierarchy). إذا كنت تتساءل أين يتم تثبيت البرامج؟ أين تُحفظ إعدادات النظام؟ وما الفرق بين مجلدات مثل /bin و /sbin أو /usr و /opt؟ فهذا الفيديو هو دليلك الشامل.",
             "فهم مسارات النظام هو مفتاحك لاحتراف لينكس، مما يمنحك تحكماً كاملاً في جهازك بعيداً عن فوضى الأنظمة المغلقة."
           ],
-          "topics_title": "📍 <strong>في هذا الفيديو ناقشنا:</strong>",
+          "topics_title": " <strong>في هذا الفيديو ناقشنا:</strong>",
           "topics": [
             "• تفكيك كامل للمجلد الجذري ( / ).",
             "• مسارات النظام الأساسية وملفات الإقلاع (Boot & Kernels).",

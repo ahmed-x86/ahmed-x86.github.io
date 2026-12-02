@@ -8,13 +8,13 @@
     <meta name="author" content="Ahmed x86">
     <meta name="robots" content="index, follow">
     <meta property="og:site_name" content="Ahmed x86 Portfolio"> 
-    <meta property="og:title" content="Ahmed x86 | GitHub Rolling Contributions 🟪">
+    <meta property="og:title" content="Ahmed x86 | GitHub Rolling Contributions ">
     <meta property="og:description" content="A terminal/bar integration script that fetches your GitHub contribution activity for the last 7 rolling days using GraphQL API and renders a custom heatmap with dynamic color generation.">
     <meta property="og:image" content="https://ahmed-x86.github.io/screenshot_gh_heatmap.png"> 
     <meta property="og:url" content="https://ahmed-x86.github.io/waybar-github-rolling-contributions">
     <meta property="og:type" content="article">
     <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
-    <meta name="page-config" content='{"pageType":"project","titleKey":"heatmap-page-title","descKey":"heatmap-page-desc","titleDefault":"Ahmed x86 - GitHub Rolling Contributions 🎨","descDefault":"A dynamic, 7-day rolling GitHub heatmap for your status bar.","navLinks":[{"href":"https://github.com/ahmed-x86/waybar-github-rolling-contributions","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <meta name="page-config" content='{"pageType":"project","titleKey":"heatmap-page-title","descKey":"heatmap-page-desc","titleDefault":"Ahmed x86 - GitHub Rolling Contributions ","descDefault":"A dynamic, 7-day rolling GitHub heatmap for your status bar.","navLinks":[{"href":"https://github.com/ahmed-x86/waybar-github-rolling-contributions","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -34,14 +34,14 @@
     </p>
     
     <div class="note" data-i18n="heatmap-note">
-        <strong>💡 Note:</strong> This is a modified fork of <a href="https://github.com/ad1822/weekly-github-waybar-module" target="_blank">ad1822's module</a>. It has been rewritten in Python to display a <b>rolling 7-day window</b> (avoiding empty trackers at the start of the week) and features a <b>dynamic color palette generator</b>.
+        <strong>Note:</strong> This is a modified fork of <a href="https://github.com/ad1822/weekly-github-waybar-module" target="_blank">ad1822's module</a>. It has been rewritten in Python to display a <b>rolling 7-day window</b>(avoiding empty trackers at the start of the week) and features a <b>dynamic color palette generator</b>.
     </div>
 
     <img src="/screenshot_gh_heatmap.png" class="effect-image" alt="GitHub Heatmap Waybar Preview">
 
     <hr class="section-divider">
 
-    <h2 data-i18n="heatmap-features-title">✨ Key Features</h2>
+    <h2 data-i18n="heatmap-features-title">Key Features</h2>
     <ul>
         <li data-i18n="heatmap-feat-1"><strong>Real-Time Data:</strong> Pulls contribution data directly from GitHub's GraphQL API.</li>
         <li data-i18n="heatmap-feat-2"><strong>Rolling 7-Day Window:</strong> Always shows the past 7 days accurately, never resetting awkwardly at the start of a week.</li>
@@ -52,7 +52,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="heatmap-colors-title">🎨 Color Levels (Default Purple Theme)</h2>
+    <h2 data-i18n="heatmap-colors-title">Color Levels (Default Purple Theme)</h2>
     <p data-i18n="heatmap-colors-desc">By default, the script uses a purple theme. However, you can pass any custom base color (representing the highest activity level 10+), and the script will automatically calculate and generate the lower-level gradients based on that color. The default mapping is:</p>
     
     <div class="table-container">
@@ -76,7 +76,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="heatmap-install-title">🛠️ Setup & Installation</h2>
+    <h2 data-i18n="heatmap-install-title">Setup & Installation</h2>
     
     <h3 data-i18n="heatmap-install-step1">1. Clone the Repository</h3>
     <div class="code-wrapper">
@@ -91,7 +91,7 @@ cd waybar-github-rolling-contributions</code></pre>
         <li data-i18n="heatmap-auth-desc2">Scope needed: <code>Repository access → All repositories</code></li>
         <li data-i18n="heatmap-auth-desc3">Minimum required permissions for reading contribution data.</li>
     </ul>
-    <p data-i18n="heatmap-auth-link">➡ <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Generate your token here</a>.</p>
+    <p data-i18n="heatmap-auth-link"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Generate your token here</a>.</p>
 
     <h3 data-i18n="heatmap-install-step3">3. Create <code>.env</code> File</h3>
     <p data-i18n="heatmap-env-desc">Inside the cloned project directory, create a <code>.env</code> file with the following content:</p>
@@ -103,11 +103,11 @@ GITHUB_PAT=ghp_yourGeneratedTokenHere</code></pre>
 
     <hr class="section-divider">
 
-    <h2 data-i18n="heatmap-waybar-title">🖥️ Waybar Configuration & Custom Colors</h2>
+    <h2 data-i18n="heatmap-waybar-title">Waybar Configuration & Custom Colors</h2>
     <p data-i18n="heatmap-waybar-desc">Ensure the script is executable, then add the block below to your Waybar <code>config.jsonc</code>. You can customize the heatmap color by passing the <code>-c</code> or <code>--color</code> argument.</p>
     
     <div class="warning" data-i18n="heatmap-exec-warning">
-        <strong>⚠️ Execution Permission:</strong> Ensure the script is executable by running:<br><br>
+        <strong>Execution Permission:</strong> Ensure the script is executable by running:<br><br>
         <code>chmod +x ~/.config/waybar/scripts/weekly_commits</code>
     </div>
 
@@ -150,7 +150,7 @@ GITHUB_PAT=ghp_yourGeneratedTokenHere</code></pre>
 }</code></pre>
     </div>
 
-    <h2 data-i18n="heatmap-css-title">🎨 Styling (CSS)</h2>
+    <h2 data-i18n="heatmap-css-title">Styling (CSS)</h2>
     <p data-i18n="heatmap-css-desc">Add the following styling to your Waybar <code>style.css</code>. It fits perfectly with dark/Catppuccin backgrounds:</p>
 
     <div class="code-wrapper">
@@ -166,7 +166,7 @@ GITHUB_PAT=ghp_yourGeneratedTokenHere</code></pre>
 
     <div class="action-container">
         <a href="https://github.com/ahmed-x86/waybar-github-rolling-contributions" target="_blank" class="btn-link" data-i18n="heatmap-btn-star">
-        ⭐ Star on GitHub
+        Star on GitHub
         </a>
     </div>
 

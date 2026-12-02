@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://ahmed-x86.github.io/ahmed-x86-asm">
     <meta property="og:site_name" content="Ahmed x86 Portfolio">
-    <meta property="og:title" content="Ahmed x86 | ahmed_x86_asm 🚀">
+    <meta property="og:title" content="Ahmed x86 | ahmed_x86_asm ">
     <meta property="og:description" content="The ultimate VS Code extension to build and run x86/x64 Assembly seamlessly. Features smart auto-detect, cross-platform support, Irvine32 integration, and macOS support on Linux.">
     <meta property="og:url" content="https://ahmed-x86.github.io/ahmed-x86-asm">
     <meta property="og:type" content="website">
@@ -20,11 +20,11 @@
     <meta property="og:image:height" content="512">
     <meta property="og:image:alt" content="ahmed_x86_asm Extension Logo">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Ahmed x86 | ahmed_x86_asm for VS Code 🚀">
+    <meta name="twitter:title" content="Ahmed x86 | ahmed_x86_asm for VS Code ">
     <meta name="twitter:description" content="Compile and run Assembly inside VS Code instantly! Smart auto-detect, Linux/Windows/macOS cross-compilation support, and zero hassle.">
     <meta name="twitter:image" content="https://ahmed-x86.github.io/ahmed_x86_asm_logo_lite.jpg">
     <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
-    <meta name="page-config" content='{"pageType":"project","titleKey":"asm-page-title","descKey":"asm-page-desc","titleDefault":"Ahmed x86 - Assembly Extension ⚡","descDefault":"The most advanced x86/x64 Assembly IDE environment for VS Code.","navLinks":[{"href":"https://github.com/ahmed-x86/ahmed_x86_asm","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"},{"href":"https://marketplace.visualstudio.com/items?itemName=ahmed-x86.ahmed-x86-asm","text":"VS Code Marketplace","i18nKey":"nav-marketplace","target":"_blank"}]}'>
+    <meta name="page-config" content='{"pageType":"project","titleKey":"asm-page-title","descKey":"asm-page-desc","titleDefault":"Ahmed x86 - Assembly Extension ","descDefault":"The most advanced x86/x64 Assembly IDE environment for VS Code.","navLinks":[{"href":"https://github.com/ahmed-x86/ahmed_x86_asm","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"},{"href":"https://marketplace.visualstudio.com/items?itemName=ahmed-x86.ahmed-x86-asm","text":"VS Code Marketplace","i18nKey":"nav-marketplace","target":"_blank"}]}'>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -95,7 +95,7 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="asm-features-title">✨ Key Features</h2>
+    <h2 data-i18n="asm-features-title">Key Features</h2>
     <ul>
         <li data-i18n="vscode-asm-feat-1"><strong>Smart Auto-Detect:</strong> Instantly analyzes your <code>.asm</code> code to determine the optimal build configuration (32-bit/64-bit, Irvine/Native, <code>main</code>/<code>_start</code>).</li>
         <li data-i18n="vscode-asm-feat-2"><strong>True Cross-Platform:</strong> Runs seamlessly on Linux (Native & Wine) and Windows (Native MSYS2) directly from your editor.</li>
@@ -107,27 +107,27 @@
 
     <hr class="section-divider">
 
-    <h2 data-i18n="asm-install-title">🛠️ Requirements & Dependencies</h2>
+    <h2 data-i18n="asm-install-title">Requirements & Dependencies</h2>
     
     <p data-i18n="asm-req-desc">Before using the extension, you need to install the required tools based on your operating system.</p>
-        <h3 data-i18n="asm-req-mac" style="margin-top: 30px;">🍎 macOS Dependencies</h3>
+        <h3 data-i18n="asm-req-mac" style="margin-top: 30px;">macOS Dependencies</h3>
     <p data-i18n="asm-mac-desc">To natively compile and run ARM64 assembly on your Apple Silicon Mac, simply ensure you have the Xcode Command Line Tools installed (which provides <code>clang</code>, <code>as</code>, and <code>ld</code>):</p>
 
     <div class="code-wrapper" style="margin-bottom: 20px;">
         <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('xcode-select --install')">Copy</button>
 <pre><code>xcode-select --install</code></pre>
 </div>
-<h3 data-i18n="asm-req-win">🪟 Windows (Using MSYS2)</h3>
+<h3 data-i18n="asm-req-win">Windows (Using MSYS2)</h3>
     <p data-i18n="asm-win-desc">If you don't have it installed, download and install MSYS2 first. Then, open your MSYS2 terminal and run the pacman command to install the required assemblers and linkers:</p>
     
 
 
     <div class="action-container" style="text-align: left; margin-bottom: 15px;">
         <a href="https://www.msys2.org/" target="_blank" class="btn-link" style="background-color: #E34F26; color: white;" data-i18n="asm-btn-download-msys">
-            🪟 Download MSYS2 (Official Site)
+            Download MSYS2 (Official Site)
         </a>
             <blockquote class="note" style="border-color: #f38ba8; background-color: rgba(243, 139, 168, 0.1); margin-top: 10px; margin-bottom: 15px; padding: 10px;">
-        <strong style="color: #f38ba8;" data-i18n="asm-msys-warning-title">⚠️ Important Note:</strong>
+        <strong style="color: #f38ba8;" data-i18n="asm-msys-warning-title">Important Note:</strong>
         <p style="margin-top: 5px; font-size: 0.9em;" data-i18n="asm-msys-warning-desc">Please download MSYS2 <strong>ONLY</strong> from the official website using the button below to avoid missing dependencies or tampered binaries and copy this command.</p>
     </blockquote>
     </div>
@@ -137,7 +137,7 @@
 <pre><code>pacman -S mingw-w64-i686-gcc mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gdb mingw-w64-x86_64-nasm make p7zip mingw-w64-x86_64-uasm</code></pre>
     </div>
 
-    <h3 data-i18n="asm-req-lin">🐧 Linux Dependencies</h3>
+    <h3 data-i18n="asm-req-lin">Linux Dependencies</h3>
     <p data-i18n="asm-lin-desc">Choose your Linux distribution below to install the required dependencies (<code>nasm</code>, <code>mingw-w64</code>, <code>wine</code>, <code>uasm</code>, <code>binutils</code>, <code>ghex</code>, etc.).</p>
 
     <details>
@@ -207,7 +207,7 @@
 
     
     <blockquote class="note" style="border-color: #f38ba8; background-color: rgba(243, 139, 168, 0.1); margin-top: 15px;">
-        <strong data-i18n="asm-uasm-note-title">⚠️ UASM Manual Installation:</strong> 
+        <strong data-i18n="asm-uasm-note-title">UASM Manual Installation:</strong>
         <p data-i18n="asm-uasm-note-desc" style="margin-top: 5px;">If your distribution does not have <code>uasm</code> in its official repositories, download and install it manually:</p>
         <div class="code-wrapper" style="margin-top: 10px;">
             <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('curl -fsSL https://www.terraspace.co.uk/uasm257_linux64.zip -o uasm_linux.zip\nunzip -q uasm_linux.zip -d uasm_temp\nsudo mv uasm_temp/uasm /usr/local/bin/\nsudo chmod +x /usr/local/bin/uasm\nrm -rf uasm_linux.zip uasm_temp')">Copy</button>
@@ -229,7 +229,7 @@ yay -S --needed uasm</code></pre>
     </details>
 
     <blockquote class="note" style="border-color: #fabd2f; background-color: rgba(250, 189, 47, 0.1); margin-top: 25px;">
-        <h3 style="margin-top: 0; color: #fabd2f;">🦾 ARM Execution on x86-64</h3>
+        <h3 style="margin-top: 0; color: #fabd2f;">ARM Execution on x86-64</h3>
         <strong>Native-like ARM Support on ArchLinux</strong>
         
         <p style="margin-top: 10px;">The extension supports running ARM architecture code seamlessly on your x86-64 machine. Make sure to install the required toolchains:</p>
@@ -242,7 +242,7 @@ sudo pacman -S arm-none-eabi-binutils arm-none-eabi-gcc</code></pre>
     </blockquote>
 
     <blockquote class="note" style="border-color: #fabd2f; background-color: rgba(250, 189, 47, 0.1); margin-top: 25px;">
-        <h3 style="margin-top: 0; color: #fabd2f;">🪐 RISC-V Execution & Cross-Compilation</h3>
+        <h3 style="margin-top: 0; color: #fabd2f;">RISC-V Execution & Cross-Compilation</h3>
         <strong>Run RISC-V 32/64/128-bit on Arch Linux</strong>
         
         <p style="margin-top: 10px;">To enable full RISC-V support (including the experimental 128-bit mode) on your Arch-based system, install the GNU toolchain and QEMU emulators:</p>
@@ -256,16 +256,16 @@ sudo pacman -S qemu-user</code></pre>
     </blockquote>
 
     <blockquote class="note" style="border-color: #a6e3a1; background-color: rgba(166, 227, 161, 0.1); margin-top: 25px;">
-        <h3 style="margin-top: 0; color: #a6e3a1;">🍎 The Mach-O Bridge</h3>
+        <h3 style="margin-top: 0; color: #a6e3a1;">The Mach-O Bridge</h3>
         <strong>macOS Cross-Compilation & Execution on Arch Linux</strong>
         
-        <p style="margin-top: 10px; color: #f38ba8; font-weight: bold;">⚠️ Note: Currently, running macOS code is officially tested and supported ONLY on Arch Linux.</p>
+        <p style="margin-top: 10px; color: #f38ba8; font-weight: bold;">Note: Currently, running macOS code is officially tested and supported ONLY on Arch Linux.</p>
         
         <p style="margin-top: 10px;">This guide documents the complete workflow to transform an Arch Linux system into a full-blown development environment capable of <strong>Assembling, Linking, and Running</strong> macOS binaries (Mach-O format) natively on Linux.</p>
 
         <hr style="border: 0; border-top: 1px solid #555; margin: 15px 0;">
 
-        <h4 style="margin-bottom: 10px;">🚀 Phase 1: Initial AUR Setup & Darling Environment</h4>
+        <h4 style="margin-bottom: 10px;">Phase 1: Initial AUR Setup & Darling Environment</h4>
         <p>We begin by attempting to install the core components from the Arch User Repository (AUR).</p>
         <div class="code-wrapper" style="margin-top: 10px;">
             <button class="copy-btn" onclick="navigator.clipboard.writeText('# Using \'yay\' to fetch the runner and the cross-linker\nyay -S darling-bin osxcross-git')">Copy</button>
@@ -273,7 +273,7 @@ sudo pacman -S qemu-user</code></pre>
 yay -S darling-bin osxcross-git</code></pre>
         </div>
 
-        <h5 style="margin-top: 15px;">🔹 What Happened?</h5>
+        <h5 style="margin-top: 15px;">What Happened?</h5>
         <ol style="margin-top: 5px; margin-bottom: 15px;">
             <li><strong>Darling Success:</strong> <code>darling-bin</code> (the Darwin/macOS emulation layer) installed successfully as a pre-compiled package.</li>
             <li><strong>osxcross Failure:</strong> The <code>osxcross-git</code> package failed due to a <strong>404 Not Found</strong> error.
@@ -281,7 +281,7 @@ yay -S darling-bin osxcross-git</code></pre>
             </li>
         </ol>
 
-        <h5 style="margin-top: 15px;">🔹 Activating the Darling Kernel (Optional/User-space)</h5>
+        <h5 style="margin-top: 15px;">Activating the Darling Kernel (Optional/User-space)</h5>
         <p>To ensure the environment is ready for execution, you might need to enable the kernel module or initialize the userspace server:</p>
         <div class="code-wrapper" style="margin-top: 10px;">
             <button class="copy-btn" onclick="navigator.clipboard.writeText('# Note: Modern Darling uses a userspace server (darlingserver),\n# but legacy installs might require the kernel module:\nyay -S darling-mach-dkms-git\nsudo modprobe darling-mach')">Copy</button>
@@ -293,7 +293,7 @@ sudo modprobe darling-mach</code></pre>
 
         <hr style="border: 0; border-top: 1px solid #555; margin: 20px 0;">
 
-        <h4 style="margin-bottom: 10px;">🛠️ Phase 2: Manual Construction of <code>osxcross</code></h4>
+        <h4 style="margin-bottom: 10px;">Phase 2: Manual Construction of <code>osxcross</code></h4>
         <p>To bypass the dead SDK links, we manually build <code>osxcross</code> using a modern SDK (11.3).</p>
 
         <h5 style="margin-top: 15px;">1. Install Essential Dependencies</h5>
@@ -325,7 +325,7 @@ cd osxcross</code></pre>
 
         <hr style="border: 0; border-top: 1px solid #555; margin: 20px 0;">
 
-        <h4 style="margin-bottom: 10px;">⚙️ Phase 3: System Integration & Global Configuration</h4>
+        <h4 style="margin-bottom: 10px;">Phase 3: System Integration & Global Configuration</h4>
         <p>Once built, we must make the macOS tools available system-wide and ensure the linker can find its shared libraries.</p>
 
         <h5 style="margin-top: 15px;">1. Copying to Global Binaries</h5>
@@ -350,14 +350,14 @@ sudo ldconfig</code></pre>
 
         <hr style="border: 0; border-top: 1px solid #555; margin: 20px 0;">
 
-        <h4 style="margin-bottom: 10px;">✅ Environment Verification</h4>
+        <h4 style="margin-bottom: 10px;">Environment Verification</h4>
         <p>To confirm that your Linux system can now generate macOS binaries, verify the linker version:</p>
         <div class="code-wrapper" style="margin-top: 10px;">
             <button class="copy-btn" onclick="navigator.clipboard.writeText('x86_64-apple-darwin20.4-ld -v')">Copy</button>
 <pre><code>x86_64-apple-darwin20.4-ld -v</code></pre>
         </div>
         <p style="margin-top: 10px; font-size: 0.95em;">
-            &gt; <strong>Result:</strong> If the version info (e.g., <code>PROJECT:ld64-711</code>) appears without errors, your <strong>Arch-macOS Gateway</strong> is officially open! 🌍🔥
+            &gt; <strong>Result:</strong> If the version info (e.g., <code>PROJECT:ld64-711</code>) appears without errors, your <strong>Arch-macOS Gateway</strong> is officially open!
         </p>
 
         <hr style="border: 0; border-top: 1px solid #555; margin: 20px 0;">
@@ -386,10 +386,10 @@ sudo ldconfig</code></pre>
 
     <hr class="section-divider">
     
-    <h2 data-i18n="asm-templates-title">📜 Built-in Snippets</h2>
+    <h2 data-i18n="asm-templates-title">Built-in Snippets</h2>
     <p data-i18n="asm-templates-desc">Type the prefix in a <code>.asm</code> file and hit <code>Tab</code> for instant boilerplate code!</p>
 
-    <h3 style="color: #a6e3a1;">🐧 GNU/Linux (x86 & x86_64)</h3>
+    <h3 style="color: #a6e3a1;">GNU/Linux (x86 & x86_64)</h3>
     <table style="width: 100%; text-align: left; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; background-color: rgba(0,0,0,0.2);">
         <tr>
             <th style="border: 1px solid #555; padding: 10px; color: #a6e3a1;">Prefix</th>
@@ -401,7 +401,7 @@ sudo ldconfig</code></pre>
         <tr><td style="border: 1px solid #555; padding: 10px;"><code>linux64-start</code> / <code>arch-start</code></td><td style="border: 1px solid #555; padding: 10px;">Linux 64-bit boilerplate using <code>_start</code> (Prints <em>"i use Archlinux BTW"</em>)</td></tr>
     </table>
 
-    <h3 style="margin-top: 20px; color: #74c7ec;">🪟 Windows API / Standalone Templates</h3>
+    <h3 style="margin-top: 20px; color: #74c7ec;">Windows API / Standalone Templates</h3>
     <table style="width: 100%; text-align: left; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; background-color: rgba(0,0,0,0.2);">
         <tr>
             <th style="border: 1px solid #555; padding: 10px; color: #74c7ec;">Prefix</th>
@@ -417,17 +417,17 @@ sudo ldconfig</code></pre>
 
     <hr class="section-divider">
 
-    <h3 data-i18n="asm-req-irvine">📚 Irvine32 Library (Optional but recommended)</h3>
+    <h3 data-i18n="asm-req-irvine">Irvine32 Library (Optional but recommended)</h3>
     <p data-i18n="asm-irvine-desc">If your project uses the Irvine32 library, download it, extract it to a known folder, and the extension will handle the linking automatically.</p>
     <div class="action-container" style="text-align: left; margin-top: 10px;">
         <a href="https://web.archive.org/web/20230512163456/http://www.asmirvine.com/gettingStartedVS2019/Irvine.zip" class="btn-link" style="background-color: #007ACC; color: white;" data-i18n="asm-btn-download-irvine" target="_blank">
-            📦 Download Irvine.zip
+            Download Irvine.zip
         </a>
     </div>
 
     <hr class="section-divider">
 
-    <h2 data-i18n="asm-usage-title">⚙️ How to Use</h2>
+    <h2 data-i18n="asm-usage-title">How to Use</h2>
     <ol>
         <li data-i18n="asm-usage-step1">Install the extension from the VS Code Marketplace.</li>
         <li data-i18n="asm-usage-step2">Open any <code>.asm</code> file in VS Code.</li>
@@ -441,10 +441,10 @@ sudo ldconfig</code></pre>
     
     <div class="action-container">
         <a href="https://marketplace.visualstudio.com/items?itemName=ahmed-x86.ahmed-x86-asm" target="_blank" class="btn-link" data-i18n="asm-btn-store">
-            ⬇️ Download from VS Code Store
+            Download from VS Code Store
         </a>
         <a href="https://github.com/ahmed-x86/ahmed_x86_asm" target="_blank" class="btn-link" data-i18n="asm-btn-repo">
-            ⭐ View GitHub Repository
+            View GitHub Repository
         </a>
     </div>
 
