@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tux Store Scripts System Documentation">
+    <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
+    <meta name="page-config" content='{"pageType":"project","titleKey":"scripts-page-title","descKey":"scripts-page-desc","titleDefault":"Tux Store - Scripts","descDefault":"Scripts System documentation for Tux Store.","navLinks":[{"href":"/tux-store","text":"Tux Store","i18nKey":"nav-tux-store"},{"href":"/tux-store/wiki","text":"Wiki","i18nKey":"nav-wiki"},{"href":"https://github.com/ahmed-x86/tux_store","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .wiki-layout {
+            display: block;
+            max-width: 100%;
+            margin-top: 1rem;
+        }
+        .wiki-content {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+        .wiki-content pre, .wiki-content .code-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        .wiki-article {
+            display: none;
+        }
+        .wiki-article.active {
+            display: block;
+        }
+        .env-table {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .env-table th, .env-table td {
+            padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            text-align: start;
+        }
+        .scripts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.25rem;
+            margin: 1.25rem 0;
+        }
+        .script-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.25rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            background: rgba(128, 128, 128, 0.06);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .script-card:hover {
+            transform: translateY(-3px);
+            border-color: #1793d1;
+        }
+        .script-card-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .script-card-desc {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div id="page-content">
+        <section id="project-details">
+            <div class="wiki-layout">
+                <main class="wiki-content">
+                    <article id="scripts-system" class="wiki-article"><div data-i18n="scripts-doc-body">
+<h1>Scripts (Interactive Add-on Packages)</h1>
+<p>Files: <code>data/scripts/*.json</code>, <code>crates/tux-abi/src/script.rs</code> (format + validation), <code>crates/tux-abi/src/receipt.rs</code> (install records), <code>crates/tux-script/</code> (engine)</p>
+<p>A <strong>script</strong> is a package that is not in pacman: Tux Store shows it like any other app (search, Home shelf, the Categories pages it opts into, its own page), but pressing <strong>Install</strong> runs a small guided flow described by <strong>one JSON file</strong>. The same file can describe how to <strong>uninstall</strong> it later.</p>
+<blockquote><p>Nothing is hard-coded: to add a new add-on package you only drop a JSON file in a folder. No Rust, no rebuild.</p></blockquote>
+<h2>1. Where the files go</h2>
+<table class="env-table"><thead><tr><th>Folder</th><th>Who owns it</th><th>Trust</th></tr></thead><tbody>
+<tr><td><code>data/scripts/</code> (installed as <code>/usr/share/tux-store/scripts/</code>)</td><td>shipped with the store</td><td>trusted</td></tr>
+<tr><td><code>~/.config/tux-store/scripts/</code></td><td>the user</td><td><strong>not trusted</strong>: the store lists every administrator command and asks for confirmation before running it</td></tr>
+</tbody></table>
+<p>Rules:</p>
+<ul>
+<li>One script = one <code>*.json</code> file directly inside the folder (sub-folders are <strong>not</strong> scanned).</li>
+<li>The first script with a given <code>id</code> wins; a user file can never replace a shipped script.</li>
+<li>A file that fails validation is <strong>skipped and logged</strong> (run with <code>TUX_LOG=debug</code> or <code>warn</code> to see why). The store keeps starting.</li>
+<li>Maximum file size 512 KiB, at most 200 steps, 64 commands per <code>run</code> step, 40 options per <code>choice</code>.</li>
+<li>Icons referenced with <code>&quot;file&quot;</code> must sit <strong>in the same folder as the JSON</strong> (<code>data/scripts/my-tool-id-1.svg</code>).</li>
+</ul>
+<h3>File name and <code>id</code></h3>
+<p>Name the file after the id: <code>my-tool-id-1.json</code>. The <code>id</code> must be lowercase letters, digits and <code>- _ . +</code> only. It is the key of the install record, so <strong>never change it</strong> after you released the script.</p>
+<h2>2. Minimal script</h2>
+<div class="code-wrapper"><pre><code>
+{
+  &quot;schema&quot;: 2,
+  &quot;package_manager&quot;: &quot;pacman&quot;,
+  &quot;id&quot;: &quot;hello-id-1&quot;,
+  &quot;title&quot;: &quot;Hello&quot;,
+  &quot;description&quot;: &quot;A harmless demo.&quot;,
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;author&quot;: &quot;You&quot;,
+  &quot;keywords&quot;: [&quot;hello&quot;, &quot;demo&quot;],
+  &quot;show_on_home&quot;: true,
+  &quot;category&quot;: &quot;utilities&quot;,
+  &quot;start&quot;: &quot;welcome&quot;,
+  &quot;uninstall&quot;: &quot;un_done&quot;,
+  &quot;steps&quot;: {
+    &quot;welcome&quot;: {
+      &quot;type&quot;: &quot;dialog&quot;,
+      &quot;title&quot;: &quot;Hello!&quot;,
+      &quot;message&quot;: &quot;Install the demo?&quot;,
+      &quot;buttons&quot;: [
+        { &quot;label&quot;: &quot;Install&quot;, &quot;style&quot;: &quot;primary&quot;, &quot;goto&quot;: &quot;work&quot; },
+        { &quot;label&quot;: &quot;Cancel&quot;, &quot;exit&quot;: true }
+      ]
+    },
+    &quot;work&quot;: {
+      &quot;type&quot;: &quot;run&quot;,
+      &quot;title&quot;: &quot;Working…&quot;,
+      &quot;commands&quot;: [
+        { &quot;label&quot;: &quot;Creating a file&quot;, &quot;shell&quot;: &quot;mkdir -p \&quot;$HOME/.local/share/hello\&quot; &amp;&amp; echo hi &gt; \&quot;$HOME/.local/share/hello/hi.txt\&quot;&quot;, &quot;percent&quot;: 90 }
+      ],
+      &quot;on_success&quot;: &quot;remember&quot;
+    },
+    &quot;remember&quot;: { &quot;type&quot;: &quot;record&quot;, &quot;files&quot;: [&quot;~/.local/share/hello&quot;], &quot;next&quot;: &quot;done&quot; },
+    &quot;done&quot;: { &quot;type&quot;: &quot;finish&quot;, &quot;title&quot;: &quot;Done&quot;, &quot;message&quot;: &quot;Installed.&quot;, &quot;mark&quot;: &quot;installed&quot; },
+
+    &quot;un_done&quot;: { &quot;type&quot;: &quot;finish&quot;, &quot;title&quot;: &quot;Nothing to do&quot;, &quot;mark&quot;: &quot;uninstalled&quot; }
+  }
+}
+</code></pre></div>
+<h2>3. Top-level keys</h2>
+<table class="env-table"><thead><tr><th>Key</th><th>Required</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>schema</code></td><td>yes</td><td><code>2</code> (version <code>1</code> files still load, but have no <code>info</code> / <code>icon</code> / <code>percent</code>)</td></tr>
+<tr><td><code>package_manager</code></td><td>no</td><td>manager(s) the add-on works with: <code>&quot;pacman&quot;</code>, <code>&quot;apt&quot;</code>, <code>&quot;dnf&quot;</code>, <code>&quot;any&quot;</code>, or a list of up to three. Missing = <code>&quot;pacman&quot;</code>; see *Package managers* below</td></tr>
+<tr><td><code>id</code></td><td>yes</td><td>unique id, see above</td></tr>
+<tr><td><code>title</code></td><td>yes</td><td>name shown on the card and page</td></tr>
+<tr><td><code>description</code></td><td>no</td><td>one or two sentences; also matched by search (including Arabic letter variants)</td></tr>
+<tr><td><code>version</code></td><td>no</td><td>text, <strong>or</strong> a command object (see *Dynamic values*)</td></tr>
+<tr><td><code>author</code></td><td>no</td><td>shown in “About this add-on package”</td></tr>
+<tr><td><code>keywords</code></td><td>no</td><td>extra search words (any language: <code>&quot;فلاشة&quot;</code> works)</td></tr>
+<tr><td><code>show_on_home</code></td><td>no</td><td>list it in the Home “Tools &amp; Scripts” shelf</td></tr>
+<tr><td><code>category</code></td><td>no</td><td>AppStream category id or title (<code>utilities</code>, <code>developer-tools</code>, <code>games</code>, …). Lists it in that <strong>Categories</strong> page too</td></tr>
+<tr><td><code>categories</code></td><td>no</td><td>every category it belongs to, as a list: AppStream ids/titles and/or custom add-on category ids (<code>[&quot;artcraft&quot;, &quot;graphics&quot;]</code>). Merged with <code>category</code></td></tr>
+<tr><td><code>top_button</code></td><td>no</td><td>a link button in the top-right corner of the run window, see *Top button* below</td></tr>
+<tr><td><code>info</code></td><td>no</td><td><code>download_mb</code>, <code>extracted_mb</code>, <code>installed_mb</code>, <code>note</code> (numbers, or command objects)</td></tr>
+<tr><td><code>icon</code></td><td>no</td><td>one source or a list tried in order: <code>{&quot;file&quot;: &quot;x.svg&quot;}</code>, <code>{&quot;theme&quot;: &quot;nvidia&quot;}</code>, <code>{&quot;url&quot;: &quot;https://…png&quot;}</code></td></tr>
+<tr><td><code>vars</code></td><td>no</td><td>initial variables (<code>{&quot;gpu_model&quot;: &quot;unknown&quot;}</code>)</td></tr>
+<tr><td><code>start</code></td><td>yes</td><td>name of the first step of the <strong>install</strong> flow</td></tr>
+<tr><td><code>uninstall</code></td><td>no</td><td>name of the first step of the <strong>uninstall</strong> flow. Without it the Uninstall button never appears</td></tr>
+<tr><td><code>steps</code></td><td>yes</td><td>the state machine: <code>{ &quot;step_name&quot;: { &quot;type&quot;: …, … } }</code></td></tr>
+</tbody></table>
+<p><strong>Unknown keys are errors.</strong> A typo such as <code>on_succes</code> is rejected instead of silently changing behaviour. Every <code>goto</code> / <code>next</code> / <code>on_success</code> / <code>on_failure</code> must name an existing step.</p>
+<h3>Top button</h3>
+<p><code>top_button</code> puts one small link button in the top-right corner of the add-on&#x27;s run window, so the user can open documentation while the script runs. It is shown on every screen of the install and uninstall flows.</p>
+<div class="code-wrapper"><pre><code>
+&quot;top_button&quot;: {
+  &quot;label&quot;: &quot;Arch Wiki - NVIDIA&quot;,
+  &quot;url&quot;: &quot;https://wiki.archlinux.org/title/NVIDIA&quot;,
+  &quot;icon&quot;: &quot;external-link&quot;,
+  &quot;position&quot;: &quot;top-right&quot;
+}
+</code></pre></div>
+<ul>
+<li><code>label</code>: 1–40 characters, no control characters.</li>
+<li><code>url</code>: <code>http://</code> or <code>https://</code> only, no white space. Clicking opens it in the default browser (<code>xdg-open</code>); any other scheme makes the file fail validation.</li>
+<li><code>icon</code> and <code>position</code> are optional and, for now, accept only <code>&quot;external-link&quot;</code> and <code>&quot;top-right&quot;</code>.</li>
+<li>Without <code>top_button</code> the window is drawn exactly as before.</li>
+</ul>
+<p>Stores older than 0.17.0 reject the unknown <code>top_button</code> key, like every other key added after their release.</p>
+<h3>Package managers</h3>
+<p>A script declares which package manager(s) it can be used with. The store</p>
+<p>compares it with the backend chosen by <code>tux-backend</code> (the <code>TUX_BACKEND</code></p>
+<p>environment variable wins; otherwise the manager is detected from the system).</p>
+<p>Only matching add-ons are listed in search, on Home and in Categories, and only</p>
+<p>matching add-ons can be started or evaluated.</p>
+<div class="code-wrapper"><pre><code>
+&quot;package_manager&quot;: &quot;pacman&quot;
+</code></pre></div>
+<div class="code-wrapper"><pre><code>
+&quot;package_manager&quot;: [&quot;pacman&quot;, &quot;apt&quot;, &quot;dnf&quot;]
+</code></pre></div>
+<p>Values:</p>
+<table class="env-table"><thead><tr><th>Value</th><th>Shown when the backend is</th></tr></thead><tbody>
+<tr><td><code>&quot;pacman&quot;</code></td><td><code>pacman</code> or <code>libalpm</code> (the two Arch engines)</td></tr>
+<tr><td><code>&quot;apt&quot;</code></td><td><code>apt</code></td></tr>
+<tr><td><code>&quot;dnf&quot;</code></td><td><code>dnf</code></td></tr>
+<tr><td><code>&quot;any&quot;</code></td><td>every recognised backend (<code>pacman</code>, <code>libalpm</code>, <code>apt</code>, <code>dnf</code>, <code>zypper</code>, <code>nix</code>)</td></tr>
+</tbody></table>
+<p>Rules:</p>
+<ul>
+<li>One string or a list of <strong>1–3</strong> managers; duplicates and more than three are</li>
+</ul>
+<p>rejected. <code>&quot;any&quot;</code> stands alone (it cannot be combined with a named manager).</p>
+<ul>
+<li>A file without <code>package_manager</code> means <code>&quot;pacman&quot;</code>, so scripts written before</li>
+</ul>
+<p>0.18.0 keep working on Arch.</p>
+<ul>
+<li><code>zypper</code> and <code>nix</code> are recognised backends but have no add-ons shipped for</li>
+</ul>
+<p>them; a script can still opt into them by using <code>&quot;any&quot;</code>.</p>
+<ul>
+<li>With <code>TUX_BACKEND=apt</code> or <code>TUX_BACKEND=dnf</code> the package views are empty</li>
+</ul>
+<p>(no apt/dnf adapter yet), but the store no longer shows a dead window: it</p>
+<p>shows <strong>only</strong> the standalone add-on scripts whose <code>package_manager</code></p>
+<p>matches — i.e. <code>&quot;any&quot;</code> (or <code>&quot;apt&quot;</code> / <code>&quot;dnf&quot;</code> respectively). Their pages,</p>
+<p>icons, screenshots, install and uninstall flows all work because they only</p>
+<p>need the JSON and its own folder.</p>
+<ul>
+<li>The engine also checks this field: a non-matching id cannot be started even</li>
+</ul>
+<p>if a stale page still holds it.</p>
+<p>Stores older than 0.18.0 reject the unknown <code>package_manager</code> key, like every</p>
+<p>other key added after their release.</p>
+<h3>Home and Categories</h3>
+<p><code>show_on_home</code> and the categories are independent:</p>
+<ul>
+<li><code>show_on_home: true</code> adds the add-on to the Home <strong>Add-on packages</strong> shelf.</li>
+<li><code>category: &quot;utilities&quot;</code> adds it to the <strong>Categories → Utilities</strong> page, even</li>
+</ul>
+<p>when <code>show_on_home</code> is <code>false</code>.</p>
+<ul>
+<li><code>categories: [&quot;artcraft&quot;, &quot;graphics&quot;]</code> adds it to <strong>every</strong> listed page at</li>
+</ul>
+<p>once. The singular <code>category</code> still works and is merged with the list, so</p>
+<p>both keys may be used in the same file.</p>
+<ul>
+<li>With none of them the add-on is still found by search and reachable through</li>
+</ul>
+<p>its own page.</p>
+<div class="code-wrapper"><pre><code>
+{
+  &quot;category&quot;: &quot;graphics&quot;,
+  &quot;categories&quot;: [&quot;artcraft&quot;]
+}
+</code></pre></div>
+<p>The example above lists the add-on in <strong>Graphics &amp; Photography</strong> (AppStream) and</p>
+<p>in <strong>ArtCraft</strong> (the custom category in <code>data/addon_categories/artcraft/</code>). The</p>
+<p>order of the names is kept, repeated names are ignored, at most 16 are allowed.</p>
+<p><code>category</code> / <code>categories</code> accept:</p>
+<ul>
+<li>an AppStream category <strong>id</strong> or display <strong>title</strong> — case, spaces, <code>&amp;</code>, <code>_</code></li>
+</ul>
+<p>and <code>-</code> are ignored (<code>graphics</code>, <code>Graphics &amp; Photography</code>, <code>raw:Graphics</code>);</p>
+<ul>
+<li>a <strong>custom add-on category id or title</strong> — the folder name below</li>
+</ul>
+<p><code>data/addon_categories/</code> or its <code>title</code> (<code>artcraft</code>, <code>ArtCraft</code>).</p>
+<p>Common AppStream ids:</p>
+<table class="env-table"><thead><tr><th>Id</th><th>Category</th></tr></thead><tbody>
+<tr><td><code>audio-video</code></td><td>Audio &amp; Video</td></tr>
+<tr><td><code>developer-tools</code></td><td>Developer Tools</td></tr>
+<tr><td><code>education</code></td><td>Education</td></tr>
+<tr><td><code>games</code></td><td>Games</td></tr>
+<tr><td><code>graphics</code></td><td>Graphics &amp; Photography</td></tr>
+<tr><td><code>office</code></td><td>Office</td></tr>
+<tr><td><code>science</code></td><td>Science</td></tr>
+<tr><td><code>communication</code></td><td>Communication &amp; News</td></tr>
+<tr><td><code>utilities</code></td><td>Utilities</td></tr>
+</tbody></table>
+<p>An unknown name is logged as a warning and skipped; the add-on still appears in</p>
+<p>the other categories it named, in Home and in search. An AppStream category</p>
+<p>must exist on the user&#x27;s machine (for example it is missing when AppStream</p>
+<p>itself is missing), while a custom add-on category ships with the store. A</p>
+<p>custom category wins when it has the same id or title as an AppStream one.</p>
+<p>The Categories page shows the add-on like any package, with its real title,</p>
+<p>description, version and installed state; clicking it opens the add-on page.</p>
+<p>See <a href="TAXONOMY.md#add-on-packages-in-categories" target="_blank">TAXONOMY.md</a> and</p>
+<p><a href="TAXONOMY.md#custom-add-on-categories" target="_blank">TAXONOMY.md</a>.</p>
+<p>Stores older than 0.15.0 reject the unknown <code>category</code> / <code>categories</code> keys, like</p>
+<p>every other key added after their release.</p>
+<h2>4. Variables</h2>
+<ul>
+<li>Declared in <code>vars</code>, set by <code>choice</code> (<code>store_as</code>), <code>check</code> (<code>capture</code>), <code>set</code>, <code>record</code> and button <code>set</code>.</li>
+<li>Names: start with a lowercase letter, then lowercase letters, digits, <code>_</code> (max 48 chars).</li>
+<li>In JSON <strong>text</strong> (titles, messages, <code>argv</code> items, conditions) write <code>${name}</code>. An unknown variable is empty. <code>$$</code> is a literal <code>$</code>.</li>
+<li>In <strong>shell text</strong> <code>${name}</code> is deliberately <strong>not</strong> replaced. The value arrives as the environment variable <code>TUX_VAR_NAME</code> (upper-case). Always quote it: <code>&quot;$TUX_VAR_NAME&quot;</code>. This way a value can never change the structure of a command.</li>
+<li>Variables bigger than 8 KiB are not exported to commands.</li>
+<li>The engine fills some for you: <code>script_id</code>, and after a failed command <code>last_failed</code> (its label), <code>last_exit_code</code>, <code>last_output</code> (last 2000 chars).</li>
+</ul>
+<h3>Conditions (<code>when</code>)</h3>
+<p>All parts present must hold (AND). Unset variables compare as <code>&quot;&quot;</code>. Operands are interpolated.</p>
+<div class="code-wrapper"><pre><code>
+{ &quot;var&quot;: &quot;driver&quot;, &quot;eq&quot;: &quot;open&quot; }
+{ &quot;var&quot;: &quot;driver&quot;, &quot;ne&quot;: &quot;${gpu_branch}&quot; }
+{ &quot;var&quot;: &quot;gpu_branch&quot;, &quot;one_of&quot;: [&quot;470xx&quot;, &quot;390xx&quot;] }
+{ &quot;all&quot;: [ {…}, {…} ] }   { &quot;any&quot;: [ {…}, {…} ] }   { &quot;not&quot;: {…} }
+</code></pre></div>
+<h2>5. Step types</h2>
+<p>Every step has <code>&quot;type&quot;</code>. Text fields accept a string <strong>or an array of lines</strong> (joined with <code>\n</code>), which is how you write long messages and multi-line shell code in JSON.</p>
+<h3><code>dialog</code> — message with buttons</h3>
+<div class="code-wrapper"><pre><code>
+{ &quot;type&quot;: &quot;dialog&quot;, &quot;title&quot;: &quot;…&quot;, &quot;message&quot;: [&quot;line 1&quot;, &quot;line 2&quot;], &quot;tone&quot;: &quot;info&quot;,
+  &quot;buttons&quot;: [ { &quot;label&quot;: &quot;Continue&quot;, &quot;style&quot;: &quot;primary&quot;, &quot;goto&quot;: &quot;next_step&quot; },
+               { &quot;label&quot;: &quot;Cancel&quot;, &quot;exit&quot;: true } ] }
+</code></pre></div>
+<p><code>tone</code>: <code>info</code> (default) · <code>warning</code> · <code>error</code> · <code>success</code>. <code>style</code>: <code>primary</code> · <code>secondary</code> (default) · <code>danger</code>. A button needs <strong>exactly one</strong> of <code>goto</code> or <code>exit</code> (ends the script). It may also carry <code>&quot;set&quot;: {&quot;var&quot;: &quot;value&quot;}</code>.</p>
+<h3><code>choice</code> — pick one option</h3>
+<div class="code-wrapper"><pre><code>
+{ &quot;type&quot;: &quot;choice&quot;, &quot;title&quot;: &quot;Pick&quot;, &quot;store_as&quot;: &quot;flavour&quot;, &quot;default&quot;: &quot;${suggested}&quot;, &quot;next&quot;: &quot;confirm&quot;,
+  &quot;continue_label&quot;: &quot;Continue&quot;,
+  &quot;options&quot;: [ { &quot;value&quot;: &quot;a&quot;, &quot;label&quot;: &quot;Option A&quot;, &quot;hint&quot;: &quot;Explains A.&quot;,
+                 &quot;notes&quot;: [ { &quot;when&quot;: {&quot;var&quot;: &quot;suggested&quot;, &quot;eq&quot;: &quot;a&quot;}, &quot;text&quot;: &quot;✔ Recommended&quot; } ],
+                 &quot;visible_if&quot;: { &quot;var&quot;: &quot;advanced&quot;, &quot;eq&quot;: &quot;yes&quot; },
+                 &quot;set&quot;: { &quot;pkgs&quot;: &quot;foo bar&quot; }, &quot;goto&quot;: &quot;special_step&quot; } ],
+  &quot;buttons&quot;: [ { &quot;label&quot;: &quot;Back&quot;, &quot;goto&quot;: &quot;welcome&quot; } ] }
+</code></pre></div>
+<p>The chosen <code>value</code> goes into <code>store_as</code>. An option&#x27;s <code>set</code> is applied when picked; its <code>goto</code> overrides <code>next</code>. Values must be unique and non-empty.</p>
+<h3><code>check</code> — silent command</h3>
+<div class="code-wrapper"><pre><code>
+{ &quot;type&quot;: &quot;check&quot;, &quot;command&quot;: { &quot;label&quot;: &quot;Looking for yay…&quot;, &quot;shell&quot;: &quot;command -v yay &gt;/dev/null 2&gt;&amp;1&quot; },
+  &quot;capture&quot;: &quot;result&quot;, &quot;on_success&quot;: &quot;ok_step&quot;, &quot;on_failure&quot;: &quot;fail_step&quot; }
+</code></pre></div>
+<p>Exit code 0 = success. Runs <strong>silently, never as root</strong>, default timeout 20 s. <code>capture</code> stores the trimmed standard output in a variable <strong>even when it fails</strong>. Idiom used by the shipped scripts: print an error text and <code>exit 0</code>, then <code>branch</code> on <code>capture != &quot;&quot;</code>.</p>
+<h3><code>run</code> — visible commands with a progress bar</h3>
+<div class="code-wrapper"><pre><code>
+{ &quot;type&quot;: &quot;run&quot;, &quot;title&quot;: &quot;Installing…&quot;, &quot;message&quot;: &quot;Please wait.&quot;,
+  &quot;commands&quot;: [ { &quot;label&quot;: &quot;Installing build tools&quot;, &quot;shell&quot;: [&quot;pacman -S --needed --noconfirm base-devel&quot;],
+                  &quot;root&quot;: true, &quot;weight&quot;: 2, &quot;expected_secs&quot;: 40, &quot;percent&quot;: 30 } ],
+  &quot;on_success&quot;: &quot;next_step&quot;, &quot;on_failure&quot;: &quot;install_failed&quot;, &quot;echo&quot;: false }
+</code></pre></div>
+<ul>
+<li>A command has <strong>exactly one</strong> of <code>shell</code> (run with <code>sh -c</code>) or <code>argv</code> (program + arguments, no shell, <code>${var}</code> allowed).</li>
+<li><code>root: true</code> runs it through <strong>pkexec</strong> (polkit shows the password dialog). Only <code>run</code> commands may be root.</li>
+<li><code>when</code> skips a command; <code>ignore_failure</code> keeps going after a failure; <code>timeout_secs</code> kills it; <code>env</code> adds environment variables.</li>
+<li>Progress: <code>weight</code> (relative share), <code>expected_secs</code> (shapes the bar), <code>percent</code> (absolute 0–100 once this command is done — also works across several <code>run</code> steps).</li>
+<li>Without <code>on_failure</code> a generic error screen is shown. <code>echo: true</code> also prints the output to the terminal the store was started from (handy while developing).</li>
+</ul>
+<h3><code>branch</code> — decide</h3>
+<div class="code-wrapper"><pre><code>
+{ &quot;type&quot;: &quot;branch&quot;, &quot;cases&quot;: [ { &quot;when&quot;: {&quot;var&quot;: &quot;err&quot;, &quot;ne&quot;: &quot;&quot;}, &quot;goto&quot;: &quot;failed&quot; } ], &quot;default&quot;: &quot;continue&quot; }
+</code></pre></div>
+<p>First matching case wins.</p>
+<h3><code>set</code> — assign variables</h3>
+<p><code>{ &quot;type&quot;: &quot;set&quot;, &quot;vars&quot;: { &quot;msg&quot;: &quot;text ${other}&quot; }, &quot;next&quot;: &quot;step&quot; }</code></p>
+<h3><code>print</code> — write to the terminal the store was started from</h3>
+<p><code>{ &quot;type&quot;: &quot;print&quot;, &quot;text&quot;: &quot;debug ${var}&quot;, &quot;next&quot;: &quot;step&quot; }</code></p>
+<h3><code>record</code> — remember what the install did (the <strong>install record</strong>, see §7)</h3>
+<div class="code-wrapper"><pre><code>
+{ &quot;type&quot;: &quot;record&quot;, &quot;set&quot;: { &quot;installed_driver&quot;: &quot;${driver}&quot; },
+  &quot;packages&quot;: [&quot;${driver_packages}&quot;], &quot;files&quot;: [&quot;~/.local/share/ventoy&quot;, &quot;/opt/thing&quot;], &quot;next&quot;: &quot;done&quot; }
+</code></pre></div>
+<h3><code>finish</code> — end the flow</h3>
+<div class="code-wrapper"><pre><code>
+{ &quot;type&quot;: &quot;finish&quot;, &quot;title&quot;: &quot;Installation Complete&quot;, &quot;message&quot;: &quot;…&quot;, &quot;success&quot;: true, &quot;button&quot;: &quot;Close&quot;, &quot;mark&quot;: &quot;installed&quot; }
+</code></pre></div>
+<p><code>mark</code> tells the store what this ending means: <code>&quot;installed&quot;</code> writes the finished record, <code>&quot;uninstalled&quot;</code> deletes it. Without <code>mark</code> the record is left as it is.</p>
+<h2>6. Install and uninstall</h2>
+<h3>Install flow</h3>
+<p>1. The user opens the add-on page and presses <strong>Install</strong>. The engine starts at <code>start</code>.</p>
+<p>2. A script from the user&#x27;s folder first shows a <strong>trust screen</strong> with every command that asks for administrator rights; nothing runs until the user agrees.</p>
+<p>3. Typical shape: <code>dialog</code> (explain) → <code>check</code> (tools / network / free space) → <code>choice</code> (options) → <code>dialog</code> (confirm) → <code>run</code> (do it) → <code>check</code> (verify) → <code>record</code> → <code>finish</code> with <code>&quot;mark&quot;: &quot;installed&quot;</code>.</p>
+<p>4. Put the <strong><code>record</code> step after the commands succeeded</strong>, right before <code>finish</code>. Then the record never claims something that was not done.</p>
+<h3>Uninstall flow</h3>
+<p>1. The page shows <strong>Uninstall</strong> only when the script has <code>uninstall</code> <strong>and</strong> an install record exists.</p>
+<p>2. The engine starts at the <code>uninstall</code> step. It sees the record as variables:</p>
+<ul>
+<li>every variable chosen during the install (<code>driver</code>, …) and every <code>record.set</code> value,</li>
+<li><code>${installed_version}</code>,</li>
+<li><code>${recorded_packages}</code> — recorded pacman packages joined with spaces (use <code>$TUX_VAR_RECORDED_PACKAGES</code> in shell),</li>
+<li><code>${recorded_files}</code> — recorded files, one per line (<code>$TUX_VAR_RECORDED_FILES</code>).</li>
+</ul>
+<p>3. Typical shape: <code>dialog</code> (what will be removed, <code>danger</code> button) → optional <code>check</code> (pacman locked? pkexec present?) → <code>run</code> (remove) → <code>finish</code> with <code>&quot;mark&quot;: &quot;uninstalled&quot;</code>.</p>
+<p>4. Reaching a <code>finish</code> with <code>&quot;mark&quot;: &quot;uninstalled&quot;</code> deletes the record. If the removal fails, <strong>do not mark</strong> — the record stays so the user can try again.</p>
+<p>Safe removal snippets (the shipped scripts use exactly these):</p>
+<div class="code-wrapper"><pre><code>
+# files: only inside $HOME
+printf &#x27;%s\n&#x27; &quot;$TUX_VAR_RECORDED_FILES&quot; | while IFS= read -r f; do
+  case &quot;$f&quot; in &quot;$HOME&quot;/*) rm -rf -- &quot;$f&quot;; echo &quot;removed $f&quot; ;; *) echo &quot;skipped $f&quot; ;; esac
+done
+
+# packages: only those still installed (run with &quot;root&quot;: true)
+inst=&quot;&quot;; for p in $TUX_VAR_RECORDED_PACKAGES; do pacman -Qq &quot;$p&quot; &gt;/dev/null 2&gt;&amp;1 &amp;&amp; inst=&quot;$inst $p&quot;; done
+[ -n &quot;$inst&quot; ] &amp;&amp; pacman -Rns --noconfirm $inst
+</code></pre></div>
+<h2>7. Install records (&quot;fingerprints&quot; / receipts)</h2>
+<p>A record is a small JSON file written by the engine: <code>~/.local/share/tux-store/addons/&lt;id&gt;.json</code> (<code>$XDG_DATA_HOME</code> respected). It is what makes the page say <strong>Installed</strong> and what the uninstall flow reads.</p>
+<div class="code-wrapper"><pre><code>
+{
+  &quot;id&quot;: &quot;ventoy-installer-id-1&quot;,
+  &quot;title&quot;: &quot;Install Ventoy&quot;,
+  &quot;script_version&quot;: &quot;&quot;,
+  &quot;installed_version&quot;: &quot;v1.0.99&quot;,
+  &quot;installed_at&quot;: 1793722337,
+  &quot;complete&quot;: true,
+  &quot;vars&quot;: { &quot;ventoy_version&quot;: &quot;v1.0.99&quot; },
+  &quot;values&quot;: { &quot;installed_driver&quot;: &quot;open&quot; },
+  &quot;packages&quot;: [&quot;nvidia-open-dkms&quot;],
+  &quot;files&quot;: [&quot;/home/me/.local/share/ventoy&quot;]
+}
+</code></pre></div>
+<table class="env-table"><thead><tr><th>Field</th><th>Written by</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>complete</code></td><td><code>finish</code> + <code>mark: installed</code></td><td><code>false</code> while an install is only partly done (a <code>record</code> step ran but the flow did not finish)</td></tr>
+<tr><td><code>installed_at</code></td><td><code>mark: installed</code></td><td>Unix seconds</td></tr>
+<tr><td><code>installed_version</code></td><td><code>mark: installed</code></td><td>the variable <code>installed_version</code> if non-empty (capture it with a <code>check</code>), else the script&#x27;s written <code>version</code></td></tr>
+<tr><td><code>vars</code></td><td><code>record</code> / <code>mark: installed</code></td><td>snapshot of the user&#x27;s choices (engine variables <code>last_*</code>, <code>recorded_*</code>, <code>script_id</code> are left out)</td></tr>
+<tr><td><code>values</code></td><td><code>record.set</code></td><td>values you asked to remember</td></tr>
+<tr><td><code>packages</code></td><td><code>record.packages</code></td><td>pacman packages; each word must be a valid package name; duplicates are ignored</td></tr>
+<tr><td><code>files</code></td><td><code>record.files</code></td><td>absolute paths or <code>~/…</code>; <code>..</code> and <code>/</code> are rejected; the install <strong>stops with an error</strong> on a bad path</td></tr>
+</tbody></table>
+<p>Notes:</p>
+<ul>
+<li>You may use several <code>record</code> steps (e.g. after each phase); they accumulate.</li>
+<li>The file is written atomically, so a crash never leaves half a record.</li>
+<li>Deleting the JSON by hand makes the store forget the install (the page shows <strong>Install</strong> again).</li>
+<li>Ids are validated, so a record can never be written outside its folder.</li>
+</ul>
+<h2>8. Dynamic values (<code>version</code>, <code>info</code>)</h2>
+<p><code>version</code> and the three <code>info</code> sizes can be a plain value <strong>or</strong> a command that prints it:</p>
+<div class="code-wrapper"><pre><code>
+&quot;version&quot;: { &quot;label&quot;: &quot;Latest version&quot;, &quot;shell&quot;: [&quot;pacman -Si nvidia-utils | awk &#x27;/^Version/ {print $3; exit}&#x27;&quot;] },
+&quot;info&quot;: { &quot;download_mb&quot;: { &quot;label&quot;: &quot;Download size&quot;, &quot;shell&quot;: &quot;echo 15&quot; }, &quot;installed_mb&quot;: 50, &quot;extracted_mb&quot;: 50,
+          &quot;note&quot;: &quot;Shown under the sizes.&quot; }
+</code></pre></div>
+<p>The command runs silently, without root, with a time limit; the <strong>last non-empty line</strong> of its output is used (for sizes: the first number on that line, rounded up, in MB). Scripts from the user&#x27;s folder only run these after the user presses the “Calculate” button.</p>
+<h2>9. Checking a script: <code>--check-script</code></h2>
+<div class="code-wrapper"><pre><code>
+tux-store --check-script ~/.config/tux-store/scripts/my-tool-id-1.json
+</code></pre></div>
+<p>Uses the store&#x27;s own loader, so *valid* here means the store will load it. On a problem it prints the reason and a hint (misspelled key, missing key, unknown step type, broken JSON) and exits with code 1. When the file is valid it also lists warnings: steps nothing leads to; no <code>finish</code> with <code>&quot;mark&quot;: &quot;installed&quot;</code> / <code>&quot;uninstalled&quot;</code>; no <code>uninstall</code>; uninstall without any <code>record</code> step in the install flow; missing description / keywords; an icon file that is not next to the JSON; and the list of commands that ask for administrator rights.</p>
+<h2>10. Checklist before you ship a script</h2>
+<p>1. <code>uninstall</code> points to a step and the flow ends in <code>&quot;mark&quot;: &quot;uninstalled&quot;</code>.</p>
+<p>2. Everything the install creates is listed in a <code>record</code> step (<code>files</code> / <code>packages</code>).</p>
+<p>3. Every <code>root</code> command is justified; checks never use <code>root</code>.</p>
+<p>4. Shell variables are used as <code>&quot;$TUX_VAR_X&quot;</code> (quoted), never pasted into the command.</p>
+<p>5. Every failure path ends in a <code>dialog</code> with <code>&quot;tone&quot;: &quot;error&quot;</code> and a <code>Close</code> button.</p>
+<p>6. Run it: <code>TUX_LOG=debug ./target/debug/tux-store</code>, open the page, install, uninstall, check <code>~/.local/share/tux-store/addons/</code>.</p>
+<p>7. If it should appear in Categories, add a valid <code>category</code> or <code>categories</code> and check that page; it appears there even when <code>show_on_home</code> is <code>false</code>.</p>
+<p>8. The shipped files are good templates: <code>multimedia-codecs-id-1.json</code> (a choice, &quot;only what is missing&quot; detection, record of just the new packages, safe per-package uninstall), <code>hello-test-id-2.json</code> (all step types), <code>ventoy-installer-id-1.json</code> (Ventoy: download + extract + shortcut + file-based uninstall), <code>nvidia-drivers-id-1.json</code> (checks, choices, root, package-based uninstall).</p>
+<h2>Screenshots (0.10.0)</h2>
+<p>Optional top-level key, shown as the Screenshots slider on the script&#x27;s page:</p>
+<div class="code-wrapper"><pre><code>
+&quot;screenshots&quot;: [ { &quot;file&quot;: &quot;my-script-id-1.png&quot; }, { &quot;url&quot;: &quot;https://raw.githubusercontent.com/me/repo/main/2.png&quot; } ]
+</code></pre></div>
+<p>Each item has exactly one of <code>file</code> (bare <code>.png</code>/<code>.jpg</code>/<code>.jpeg</code> name next to the JSON) or <code>url</code> (<code>https://</code> on a trusted host). Max 12, order kept. Details: <code>SCREENSHOTS.md</code>. Stores older than 0.10.0 reject the key, as with every unknown key.</p>
+<h2>Check boxes, option pictures, real progress, logs (0.11)</h2>
+<p><strong>Check boxes.</strong> <code>choice</code> with <code>&quot;multiple&quot;: true</code> shows check boxes. <code>store_as</code> receives every ticked <code>value</code> joined with spaces, in option order (<code>for x in $TUX_VAR_EXTRAS; do …; done</code>). <code>default</code> is a space-separated list of values ticked at the start; <code>min_select</code> (default 0) is how many must be ticked to continue. Values must not contain white space and options cannot have <code>goto</code> in a multiple choice. Each ticked option&#x27;s <code>set</code> is applied. The radio-button choice is unchanged.</p>
+<p><strong>Option pictures.</strong> Any option (radio or check box) may have <code>&quot;icon&quot;</code>, with the same sources as the add-on icon: <code>{&quot;file&quot;: &quot;x.svg&quot;}</code> (next to the JSON), <code>{&quot;theme&quot;: &quot;firefox&quot;}</code>, <code>{&quot;url&quot;: &quot;https://…png&quot;}</code>, or a list tried in order.</p>
+<p><strong>Progress bar.</strong> <code>percent</code> is cumulative over the whole add-on (e.g. 50, then 90, then 100); the label of the running command is shown beside the bar. Inside a command the bar can follow real progress instead of creeping:</p>
+<ul>
+<li><code>&quot;progress&quot;: &quot;percent&quot;</code> reads the last <code>NN%</code> from the command&#x27;s output (<code>curl -#</code>, <code>wget</code>, <code>rsync --info=progress2</code>);</li>
+<li>any command can print <code>TUX_PROGRESS=NN</code> (0–100); that line is hidden.</li>
+</ul>
+<p>The bar then moves from the previous <code>percent</code> to this command&#x27;s <code>percent</code> and ends exactly there.</p>
+<p><strong>Logs.</strong> Every install/uninstall that runs a command or fails saves what the console showed (colours removed, progress meters collapsed) to <code>~/.local/state/tux-store/logs/tux-store-&lt;HH-MM-SS&gt;-&lt;YYYY-MM-DD&gt;-&lt;add-on title&gt;.log</code> (<code>$XDG_STATE_HOME</code> respected). The path is shown on the last screen and in the console.</p>
+<h2>Script files in a folder (instead of bash inside JSON)</h2>
+<p>Put a folder named like the JSON <strong>without <code>.json</code></strong> beside it:</p>
+<div class="code-wrapper"><pre><code>
+data/scripts/nvidia-drivers-id-1.json
+data/scripts/nvidia-drivers-id-1/nvidia-install.sh
+data/scripts/nvidia-drivers-id-1/detect.py
+</code></pre></div>
+<p>A command then names only the file:</p>
+<div class="code-wrapper"><pre><code>
+{ &quot;label&quot;: &quot;Installing the driver&quot;, &quot;script&quot;: &quot;nvidia-install.sh&quot;, &quot;root&quot;: true,
+  &quot;args&quot;: [&quot;--branch&quot;, &quot;${driver}&quot;, &quot;@{extras}&quot;], &quot;progress&quot;: &quot;percent&quot;, &quot;percent&quot;: 80 }
+</code></pre></div>
+<ul>
+<li>The store finds the folder itself; <code>script</code> is a bare file name (no <code>/</code>). Works in <code>run</code> and <code>check</code> steps and in <code>version</code>/<code>info</code> commands.</li>
+<li>The file must start with <code>#!</code> (<code>#!/bin/bash</code>, <code>#!/usr/bin/env python3</code>, …). It need not be executable.</li>
+<li><code>args</code>: <code>&quot;${var}&quot;</code> is one argument; an element that is exactly <code>&quot;@{var}&quot;</code> becomes one argument per space-separated word, which is what a <code>multiple</code> choice stores. Variables are also in the environment as <code>$TUX_VAR_&lt;NAME&gt;</code>, and <code>$TUX_ADDON_DIR</code> is the folder (to call sibling files).</li>
+<li><code>root</code>, <code>when</code>, <code>ignore_failure</code>, <code>timeout_secs</code>, <code>percent</code>, <code>progress</code>, <code>TUX_PROGRESS=NN</code> and the log all work exactly as for <code>shell</code>/<code>argv</code>. A symlink cannot lead outside the folder.</li>
+<li><code>tux-store --check-script</code> warns about a missing file or a missing <code>#!</code> line. User add-ons: put the folder in <code>~/.config/tux-store/scripts/</code> beside the JSON.</li>
+</ul>
+<blockquote><p><strong>All shipped add-ons use this layout.</strong> Each <code>data/scripts/&lt;name&gt;.json</code> has a folder <code>data/scripts/&lt;name&gt;/</code> with its <code>.sh</code> files; the JSON only lists steps, choices and file names. The folder is named after the JSON file (not the <code>id</code>).</p></blockquote>
+<blockquote><p><strong>Asking a script for information.</strong> A silent <code>check</code> step can call a script with parameters and show the result to the user before anything is installed:</p></blockquote>
+<blockquote><p><code>{&quot;type&quot;:&quot;check&quot;,&quot;command&quot;:{&quot;script&quot;:&quot;query.sh&quot;,&quot;args&quot;:[&quot;latest&quot;,&quot;${tool}&quot;]},&quot;capture&quot;:&quot;latest&quot;,&quot;on_success&quot;:&quot;confirm&quot;,&quot;on_failure&quot;:&quot;error&quot;}</code> — then use <code>${latest}</code> in the next dialog (<code>&quot;Latest Laravel: ${latest}&quot;</code>). Checks never run as root and are limited to 20 s by default (<code>timeout_secs</code>).</p></blockquote>
+</div>
+<h2 data-i18n="scripts-list-title">Scripts</h2>
+<div class="scripts-grid">
+    <a href="nvidia.html" class="script-card">
+        <span class="script-card-title" data-i18n="scripts-nvidia-title">nvidia</span>
+        <span class="script-card-desc" data-i18n="scripts-nvidia-desc">Install NVIDIA drivers</span>
+    </a>
+    <a href="qemu.html" class="script-card">
+        <span class="script-card-title" data-i18n="scripts-qemu-title">qemu</span>
+        <span class="script-card-desc" data-i18n="scripts-qemu-desc">QEMU/KVM + libvirt + virt-manager</span>
+    </a>
+    <a href="waydroid.html" class="script-card">
+        <span class="script-card-title" data-i18n="scripts-waydroid-title">waydroid</span>
+        <span class="script-card-desc" data-i18n="scripts-waydroid-desc">Run Android apps on Arch Linux</span>
+    </a>
+</div>
+</article>
+                </main>
+            </div>
+        </section>
+    </div>
+    <script>
+        (function () {
+            const links = document.querySelectorAll('.wiki-nav-link');
+            const articles = document.querySelectorAll('.wiki-article');
+            function show(id) {
+                let found = false;
+                articles.forEach(a => {
+                    const match = a.id === id;
+                    a.classList.toggle('active', match);
+                    if (match) found = true;
+                });
+                if (!found && articles.length) articles[0].classList.add('active');
+                links.forEach(l => l.classList.toggle('active', l.dataset.target === (found ? id : articles[0]?.id)));
+            }
+            links.forEach(l => l.addEventListener('click', e => {
+                e.preventDefault();
+                const id = l.dataset.target;
+                history.replaceState(null, '', '#' + id);
+                show(id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }));
+            show(location.hash ? location.hash.slice(1) : (articles[0]?.id || ''));
+        })();
+    </script>
+    <script src="/js/lang.js"></script>
+    <script src="/js/components.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/theme.js"></script>
+</body>
+</html>

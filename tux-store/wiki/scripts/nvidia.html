@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Beginner-friendly Arch Linux NVIDIA drivers guide based on Arch Wiki and Tux Store (nvidia-drivers-id-1).">
+    <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
+    <meta name="page-config" content='{"pageType":"project","titleKey":"nv-page-title","descKey":"nv-page-desc","titleDefault":"Tux Store - NVIDIA Drivers Guide","descDefault":"Beginner-friendly guide to detecting, installing, configuring, and troubleshooting NVIDIA drivers on Arch Linux.","navLinks":[{"href":"/tux-store","text":"Tux Store","i18nKey":"nav-tux-store"},{"href":"/tux-store/wiki","text":"Wiki","i18nKey":"nav-wiki"},{"href":"/tux-store/wiki/scripts","text":"Scripts","i18nKey":"nav-scripts"},{"href":"https://github.com/ahmed-x86/tux_store","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .wiki-layout {
+            display: block;
+            max-width: 100%;
+            margin-top: 1rem;
+        }
+        .wiki-content {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+        .wiki-content pre, .wiki-content .code-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        .env-table {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .env-table th, .env-table td {
+            padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            text-align: start;
+            vertical-align: top;
+        }
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+        }
+        .toc-card {
+            display: block;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            background: rgba(128, 128, 128, 0.06);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .toc-card:hover {
+            transform: translateY(-2px);
+            border-color: #7aa2f7;
+        }
+        .toc-card strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+        .toc-card span {
+            font-size: 0.82rem;
+            opacity: 0.8;
+        }
+        .pkg-link {
+            display: inline-block;
+            padding: 0.12rem 0.45rem;
+            border-radius: 6px;
+            border: 1px solid rgba(122, 162, 247, 0.4);
+            background: rgba(122, 162, 247, 0.1);
+            text-decoration: none;
+            font-size: 0.88em;
+            margin: 0.1rem 0.15rem 0.1rem 0;
+        }
+        .pkg-link:hover {
+            background: rgba(122, 162, 247, 0.22);
+            border-color: #7aa2f7;
+        }
+    </style>
+</head>
+<body>
+    <div id="page-content">
+        <section id="project-details">
+            <div class="wiki-layout">
+                <main class="wiki-content">
+                    <article class="wiki-article active">
+                        <h1 data-i18n="nv-h1">NVIDIA Drivers on Arch Linux</h1>
+                        <p data-i18n="nv-intro">A beginner-friendly guide based on the <a href="https://wiki.archlinux.org/title/NVIDIA" target="_blank">Arch Wiki NVIDIA</a> page and Tux Store's automated <strong>Install NVIDIA drivers</strong> script (<code>nvidia-drivers-id-1</code>).</p>
+
+                        <div class="callout callout--info" data-i18n="nv-callout-tux">
+                            <strong>Using Tux Store?</strong> The <strong>Install NVIDIA drivers</strong> script handles all of these checks, GPU detection, kernel headers, installation, and verification automatically. Use this page if you want to understand how it works or install manually.
+                        </div>
+
+                        <div class="toc-grid">
+                            <a href="#before-start" class="toc-card">
+                                <strong data-i18n="nv-toc-1-t">1. Before You Start</strong>
+                                <span data-i18n="nv-toc-1-s">Updates, free space &amp; hybrid laptops</span>
+                            </a>
+                            <a href="#detect-gpu" class="toc-card">
+                                <strong data-i18n="nv-toc-2-t">2. Identify Your GPU</strong>
+                                <span data-i18n="nv-toc-2-s">Match your card to the right branch</span>
+                            </a>
+                            <a href="#kernels-headers" class="toc-card">
+                                <strong data-i18n="nv-toc-3-t">3. Kernels &amp; Headers</strong>
+                                <span data-i18n="nv-toc-3-s">Why DKMS needs headers + 32-bit libs</span>
+                            </a>
+                            <a href="#install-driver" class="toc-card">
+                                <strong data-i18n="nv-toc-4-t">4. Install the Driver</strong>
+                                <span data-i18n="nv-toc-4-s">Official repos vs. legacy AUR packages</span>
+                            </a>
+                            <a href="#drm-hook" class="toc-card">
+                                <strong data-i18n="nv-toc-5-t">5. Wayland, KMS &amp; Hook</strong>
+                                <span data-i18n="nv-toc-5-s">Early loading &amp; automatic rebuilds</span>
+                            </a>
+                            <a href="#verify-reboot" class="toc-card">
+                                <strong data-i18n="nv-toc-6-t">6. Verify Before Reboot</strong>
+                                <span data-i18n="nv-toc-6-s">Avoid a black screen on restart</span>
+                            </a>
+                            <a href="#troubleshooting" class="toc-card">
+                                <strong data-i18n="nv-toc-7-t">7. Troubleshooting &amp; Remove</strong>
+                                <span data-i18n="nv-toc-7-s">Black screen recovery &amp; uninstalling</span>
+                            </a>
+                        </div>
+
+                        <h2 id="before-start" data-i18n="nv-s1-h2">1. Before You Start (Preflight Checklist)</h2>
+                        <p data-i18n="nv-s1-p1">Installing a graphics driver on a half-updated Arch system is the #1 cause of a broken desktop. Check these quick basics first:</p>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="nv-s1-th1">What to check</th>
+                                    <th data-i18n="nv-s1-th2">Why it matters &amp; how to fix it</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-i18n="nv-s1-r1-c1"><strong>Update Arch first</strong></td>
+                                    <td data-i18n="nv-s1-r1-c2">Run <code>sudo pacman -Syu</code>. If the kernel updated, <strong>restart your PC</strong> before installing NVIDIA drivers.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="nv-s1-r2-c1"><strong>Run as a normal user</strong></td>
+                                    <td data-i18n="nv-s1-r2-c2">Do not log in as <code>root</code>. AUR helpers like <code>yay</code> refuse to build packages as root for safety.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="nv-s1-r3-c1"><strong>At least 4 GiB free on <code>/</code></strong></td>
+                                    <td data-i18n="nv-s1-r3-c2">Compiling DKMS modules and downloading AUR sources (~350 MB) needs working space (~1.5 GB temporary).</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="nv-s1-r4-c1"><strong><code>yay</code> installed (legacy cards)</strong></td>
+                                    <td data-i18n="nv-s1-r4-c2">Cards older than GTX 16xx / RTX 20xx need legacy drivers from the AUR, which Tux Store installs via <code>yay</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="nv-s1-r5-c1"><strong>Pacman isn't locked</strong></td>
+                                    <td data-i18n="nv-s1-r5-c2">Make sure no other update is running and <code>/var/lib/pacman/db.lck</code> does not exist.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="code-wrapper"><pre><code># Quick preflight check commands
+id -u                                   # must NOT be 0 (not root)
+ls /usr/lib/modules/$(uname -r)         # must exist (otherwise reboot first)
+df -Pk / | awk 'NR==2 {print $4}'       # must be >= 4194304 (4 GiB free)
+pacman -Qu | wc -l                      # should be 0 (no pending updates)</code></pre></div>
+
+                        <h2 id="detect-gpu" data-i18n="nv-s2-h2">2. Identify Your GPU &amp; Pick the Right Driver</h2>
+                        <p data-i18n="nv-s2-p1">First, ask Linux which NVIDIA graphics card you have:</p>
+                        <div class="code-wrapper"><pre><code>lspci -k -d ::03xx</code></pre></div>
+                        <p data-i18n="nv-s2-p2">Or filter strictly for NVIDIA (vendor ID <code>10de</code>):</p>
+                        <div class="code-wrapper"><pre><code>lspci -nn -d 10de: | grep -Ei 'vga|3d controller|display controller' | head -n 1</code></pre></div>
+                        <p data-i18n="nv-s2-p3">Look at the chip code right after <code>NVIDIA Corporation</code> (for example <code>GA104</code>, <code>TU116</code>, <code>GP107</code>) or your card's model name (like RTX 3060, GTX 1060), then match it in the table below:</p>
+
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="nv-s2-th1">Chip code prefix</th>
+                                    <th data-i18n="nv-s2-th2">Architecture</th>
+                                    <th data-i18n="nv-s2-th3">Card examples</th>
+                                    <th data-i18n="nv-s2-th4">Driver branch (click to view package)</th>
+                                    <th data-i18n="nv-s2-th5">Status &amp; notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-i18n="nv-s2-r1-c1"><code>GB</code> and newer</td>
+                                    <td>Blackwell</td>
+                                    <td data-i18n="nv-s2-r1-c3">RTX 50xx and newer</td>
+                                    <td>
+                                        <a class="pkg-link" href="https://archlinux.org/packages/?name=nvidia-open-dkms" target="_blank"><code>open</code></a>
+                                        <a class="pkg-link" href="https://archlinux.org/packages/?name=nvidia-open" target="_blank"><code>nvidia-open</code></a>
+                                        <a class="pkg-link" href="https://archlinux.org/packages/?name=nvidia-open-lts" target="_blank"><code>nvidia-open-lts</code></a>
+                                    </td>
+                                    <td data-i18n="nv-s2-r1-c5"><strong>Current, supported</strong> — Recommended by NVIDIA upstream.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>AD</code>, <code>GA</code>, <code>TU</code></td>
+                                    <td>Ada Lovelace, Ampere, Turing</td>
+                                    <td>RTX 20xx / 30xx / 40xx, <code>RTX A…</code>, GTX 16xx, TITAN RTX</td>
+                                    <td>
+                                        <a class="pkg-link" href="https://archlinux.org/packages/?name=nvidia-open-dkms" target="_blank"><code>open</code></a> <span data-i18n="nv-or">or</span> <code>latest</code>
+                                    </td>
+                                    <td data-i18n="nv-s2-r2-c5"><strong>Supported</strong> — Note: some Ampere laptops (RTX 30xx) may freeze/crash with <code>open</code>; try <a class="pkg-link" href="https://aur.archlinux.org/packages/nvidia-580xx-dkms/" target="_blank"><code>580.xx</code></a> if that happens.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>GV</code>, <code>GP</code>, <code>GM</code></td>
+                                    <td>Volta, Pascal, Maxwell</td>
+                                    <td>GTX 10xx, GTX 9xx, GTX 750, TITAN X / V, Quadro P* / M*</td>
+                                    <td><a class="pkg-link" href="https://aur.archlinux.org/packages/nvidia-580xx-dkms/" target="_blank"><code>580.xx</code></a></td>
+                                    <td data-i18n="nv-s2-r3-c5"><strong>Legacy, supported</strong> — Last proprietary branch for Pascal/Maxwell/Volta (AUR).</td>
+                                </tr>
+                                <tr>
+                                    <td><code>GK</code></td>
+                                    <td>Kepler</td>
+                                    <td>GTX 6xx / 7xx</td>
+                                    <td><a class="pkg-link" href="https://aur.archlinux.org/packages/nvidia-470xx-dkms/" target="_blank"><code>470.xx</code></a></td>
+                                    <td data-i18n="nv-s2-r4-c5"><strong>Legacy, unsupported</strong> — No updates from NVIDIA. <code>linux-lts</code> is safer; Intel 11th gen+ CPUs may need <code>ibt=off</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>GF</code></td>
+                                    <td>Fermi</td>
+                                    <td>GTX 4xx / 5xx</td>
+                                    <td><a class="pkg-link" href="https://aur.archlinux.org/packages/nvidia-390xx-dkms/" target="_blank"><code>390.xx</code></a></td>
+                                    <td data-i18n="nv-s2-r5-c5"><strong>Legacy, unsupported</strong> — May fail to build on newer kernels/Xorg; open-source <code>nouveau</code> is the fallback.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="nv-s2-r6-c1"><code>GT</code>, or <code>G80–G90</code></td>
+                                    <td>Tesla</td>
+                                    <td>GeForce 8 / 9 / 200 / 300</td>
+                                    <td><a class="pkg-link" href="https://aur.archlinux.org/packages/nvidia-340xx-dkms/" target="_blank"><code>340.xx</code></a></td>
+                                    <td data-i18n="nv-s2-r6-c5"><strong>Legacy, unsupported</strong> — Very old; consider using the built-in <code>nouveau</code> driver instead.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="nv-s2-r7-c1"><code>G70</code> (<code>NV40</code>) and older</td>
+                                    <td data-i18n="nv-s2-r7-c2">Curie and older</td>
+                                    <td data-i18n="nv-s2-r7-c3">GeForce 7xxx and older</td>
+                                    <td>—</td>
+                                    <td data-i18n="nv-s2-r7-c5"><strong>No longer packaged</strong> — Use <code>nouveau</code>.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="callout callout--warning" data-i18n="nv-callout-eco">
+                            <strong>No NVIDIA GPU detected on a laptop?</strong> On dual-boot gaming laptops (for example ASUS "Eco Mode"), Windows or the BIOS can turn off the NVIDIA chip to save battery so Linux cannot see it. Switch back to <strong>Standard / Optimized</strong> mode, perform a full <strong>Shut Down</strong> (not Restart), and boot Arch again.
+                        </div>
+
+                        <h2 id="kernels-headers" data-i18n="nv-s3-h2">3. Kernels, Headers (DKMS) &amp; 32-bit Support</h2>
+                        <p data-i18n="nv-s3-p1"><strong>What is DKMS?</strong> Normally, a pre-built driver only works for one specific kernel. A <strong>DKMS</strong> package (<code>nvidia-open-dkms</code>, <code>nvidia-580xx-dkms</code>, etc.) automatically rebuilds the driver whenever any installed kernel (<code>linux</code>, <code>linux-lts</code>, <code>linux-zen</code>) updates.</p>
+                        <p data-i18n="nv-s3-p2">For DKMS to work, <strong>every kernel on your system needs its matching <code>-headers</code> package</strong> and <code>base-devel</code>:</p>
+                        <div class="code-wrapper"><pre><code># See which kernels are installed (e.g. linux, linux-lts, linux-zen)
+cat /usr/lib/modules/*/pkgbase | sort -u
+
+# Install build tools and headers (replace &lt;kernel&gt; with your output above)
+sudo pacman -S --needed base-devel linux-headers</code></pre></div>
+
+                        <p data-i18n="nv-s3-p3"><strong>Gaming &amp; Steam (32-bit libraries):</strong> If you play games via Steam or Wine, enable the <code>[multilib]</code> repository in <code>/etc/pacman.conf</code> and include the <code>lib32-nvidia-*utils</code> package. Without it, 32-bit games will fail to launch with OpenGL/Vulkan errors.</p>
+
+                        <h2 id="install-driver" data-i18n="nv-s4-h2">4. Install the Driver</h2>
+                        <h3 data-i18n="nv-s4-h3a">Option A: Modern GPUs (Turing GTX 16xx, RTX 20xx–50xx) — Official Repos</h3>
+                        <p data-i18n="nv-s4-pa">For most users, <code>nvidia-open-dkms</code> is the easiest and safest choice because it works across <code>linux</code>, <code>linux-lts</code>, and custom kernels (if you only use the standard <code>linux</code> kernel, you can use <code>nvidia-open</code>; for <code>linux-lts</code>, <code>nvidia-open-lts</code>):</p>
+                        <div class="code-wrapper"><pre><code>sudo pacman -S --needed --ask 4 nvidia-open-dkms nvidia-utils nvidia-settings lib32-nvidia-utils</code></pre></div>
+                        <p data-i18n="nv-s4-pa-note"><em>(Drop <code>lib32-nvidia-utils</code> if you do not use <code>[multilib]</code>. <code>--ask 4</code> cleanly replaces conflicting driver packages in one transaction.)</em></p>
+
+                        <h3 data-i18n="nv-s4-h3b">Option B: Legacy GPUs (580.xx / 470.xx / 390.xx / 340.xx) — AUR via <code>yay</code></h3>
+                        <p data-i18n="nv-s4-pb">Run this as a <strong>normal user</strong> (not <code>sudo</code>). Set <code>B</code> to your branch (<code>580xx</code>, <code>470xx</code>, <code>390xx</code>, or <code>340xx</code>):</p>
+                        <div class="code-wrapper"><pre><code>B=580xx   # change to 470xx, 390xx, or 340xx if needed
+yay -S --needed --ask 4 \
+  "nvidia-$B-dkms" "nvidia-$B-utils" "nvidia-$B-settings" "lib32-nvidia-$B-utils"</code></pre></div>
+
+                        <h3 data-i18n="nv-s4-h3c">Rebuild boot images (initramfs)</h3>
+                        <p data-i18n="nv-s4-pc">After installing, regenerate your boot image (skip if your system uses <code>dracut</code> instead of <code>mkinitcpio</code>):</p>
+                        <div class="code-wrapper"><pre><code>sudo mkinitcpio -P</code></pre></div>
+
+                        <h2 id="drm-hook" data-i18n="nv-s5-h2">5. Wayland, DRM KMS &amp; Pacman Hook (Arch Wiki Best Practices)</h2>
+                        <p data-i18n="nv-s5-p1"><strong>What is DRM Kernel Mode Setting (KMS)?</strong> Wayland desktops (GNOME, KDE Plasma, Hyprland, Sway) require DRM KMS to display your desktop properly and prevent screen tearing.</p>
+                        <ul>
+                            <li data-i18n="nv-s5-li1"><strong>Modern drivers (<code>nvidia-utils</code> ≥ 560.35.03-5):</strong> <code>nvidia-drm.modeset=1</code> and <code>nvidia-drm.fbdev=1</code> are enabled by default.</li>
+                            <li data-i18n="nv-s5-li2"><strong>Legacy drivers (<code>470.xx</code> / <code>390.xx</code> / <code>340.xx</code>) on Wayland:</strong> Add <code>nvidia_drm.modeset=1 nvidia_drm.fbdev=1</code> to your kernel parameters in your bootloader (for GRUB, edit <code>GRUB_CMDLINE_LINUX_DEFAULT</code> in <code>/etc/default/grub</code> and run <code>sudo grub-mkconfig -o /boot/grub/grub.cfg</code>) <strong>before restarting</strong>.</li>
+                        </ul>
+
+                        <h3 data-i18n="nv-s5-h3a">Early module loading (optional, prevents blank boot screens)</h3>
+                        <p data-i18n="nv-s5-pa">In <code>/etc/mkinitcpio.conf</code>, you can add the NVIDIA modules to <code>MODULES=(...)</code> so they load early during boot (and optionally remove <code>kms</code> from <code>HOOKS=(...)</code> so <code>nouveau</code> isn't loaded into the initramfs), then run <code>sudo mkinitcpio -P</code>:</p>
+                        <div class="code-wrapper"><pre><code>MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)</code></pre></div>
+
+                        <h3 data-i18n="nv-s5-h3b">Pacman hook (recommended if using early loading)</h3>
+                        <p data-i18n="nv-s5-pb">If NVIDIA packages update without a kernel update, the old driver can remain stuck in your initramfs. Creating <code>/etc/pacman.d/hooks/nvidia.hook</code> tells pacman to automatically run <code>mkinitcpio -P</code> after any NVIDIA update:</p>
+                        <div class="code-wrapper"><pre><code>sudo mkdir -p /etc/pacman.d/hooks
+sudo tee /etc/pacman.d/hooks/nvidia.hook &gt;/dev/null &lt;&lt;'EOF'
+[Trigger]
+Operation=Install
+Operation=Upgrade
+Operation=Remove
+Type=Package
+Target=nvidia*
+
+[Action]
+Depends=mkinitcpio
+When=PostTransaction
+Exec=/usr/bin/mkinitcpio -P
+EOF</code></pre></div>
+
+                        <h2 id="verify-reboot" data-i18n="nv-s6-h2">6. Verify BEFORE Restarting</h2>
+                        <div class="callout callout--danger" data-i18n="nv-callout-verify">
+                            <strong>Never restart until this check passes!</strong> DKMS can fail silently even when <code>pacman</code> exits without an error. Checking now saves you from booting into a black screen.
+                        </div>
+                        <div class="code-wrapper"><pre><code>for f in /usr/lib/modules/*/pkgbase; do
+  v=${f%/pkgbase}; v=${v##*/}
+  modinfo -k "$v" nvidia &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo "OK: $v" || echo "NOT built for: $v"
+done</code></pre></div>
+                        <p data-i18n="nv-s6-p1">If every kernel says <code>OK</code>, it is safe to reboot! After rebooting, run <code>nvidia-smi</code> in a terminal to confirm your GPU and driver version are active.</p>
+
+                        <h2 id="troubleshooting" data-i18n="nv-s7-h2">7. Troubleshooting &amp; Uninstalling</h2>
+                        <h3 data-i18n="nv-s7-h3a">Black screen after restarting</h3>
+                        <ol>
+                            <li data-i18n="nv-s7-li1">Press <code>Ctrl + Alt + F3</code> (or <code>F2</code>–<code>F6</code>) to switch to a text login console.</li>
+                            <li data-i18n="nv-s7-li2">Log in with your username and password.</li>
+                            <li data-i18n="nv-s7-li3">Run the <code>modinfo</code> check above to see if a kernel is missing the driver (usually caused by missing <code>&lt;kernel&gt;-headers</code>), or double-check that you didn't install <code>open</code> on a card that requires <code>580.xx</code>/<code>470.xx</code>.</li>
+                        </ol>
+
+                        <h3 data-i18n="nv-s7-h3b">Package conflicts / clean reinstall</h3>
+                        <p data-i18n="nv-s7-pb">If an older NVIDIA package blocks installation, you can remove all existing NVIDIA driver packages (<code>-Rdd</code> skips reverse-dependency checks like Steam) and <strong>immediately</strong> reinstall the right branch before rebooting:</p>
+                        <div class="code-wrapper"><pre><code>pk=$(pacman -Qq | grep -E '^(lib32-)?(nvidia|nvidia-lts|nvidia-dkms|nvidia-open|nvidia-open-lts|nvidia-open-dkms|nvidia-utils|nvidia-settings|nvidia-[0-9]+xx-(dkms|utils|settings)|opencl-nvidia(-[0-9]+xx)?)$')
+sudo pacman -Rdd --noconfirm $pk</code></pre></div>
+
+                        <h3 data-i18n="nv-s7-h3c">Uninstalling NVIDIA drivers (reverting to <code>nouveau</code>)</h3>
+                        <p data-i18n="nv-s7-pc">To remove the proprietary/open NVIDIA packages and fall back to the built-in open-source <code>nouveau</code> driver:</p>
+                        <div class="code-wrapper"><pre><code>sudo pacman -Rns nvidia-open-dkms nvidia-utils nvidia-settings lib32-nvidia-utils
+sudo mkinitcpio -P</code></pre></div>
+                        <p data-i18n="nv-s7-pc-note"><em>(Replace the package names with your installed branch, e.g., <code>nvidia-580xx-dkms ...</code>, and remove <code>/etc/pacman.d/hooks/nvidia.hook</code> or custom <code>MODULES=</code> if you added them.)</em></p>
+
+                        <hr>
+
+                        <h2 data-i18n="nv-meta-h2">Script Metadata (<code>nvidia-drivers-id-1</code>)</h2>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="nv-meta-th1">Field</th>
+                                    <th data-i18n="nv-meta-th2">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>id</code></td><td><code>nvidia-drivers-id-1</code></td></tr>
+                                <tr><td><code>schema</code></td><td><code>2</code></td></tr>
+                                <tr><td><code>package_manager</code></td><td><code>pacman</code></td></tr>
+                                <tr><td><code>author</code></td><td>Tux Store Team</td></tr>
+                                <tr><td><code>version</code></td><td data-i18n="nv-meta-ver">Dynamic via <code>latest-driver-version.sh</code></td></tr>
+                                <tr><td><code>category</code></td><td><code>utilities</code>, <code>drivers</code></td></tr>
+                                <tr><td><code>top_button</code></td><td><a href="https://wiki.archlinux.org/title/NVIDIA" target="_blank">Arch Wiki - NVIDIA</a></td></tr>
+                            </tbody>
+                        </table>
+                        <p data-i18n="nv-meta-src">Source: <a href="https://github.com/ahmed-x86/tux_store/blob/main/data/scripts/nvidia-drivers-id-1.json" target="_blank"><code>data/scripts/nvidia-drivers-id-1.json</code></a></p>
+                    </article>
+                </main>
+            </div>
+        </section>
+    </div>
+    <script src="/js/lang.js"></script>
+    <script src="/js/components.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/theme.js"></script>
+</body>
+</html>

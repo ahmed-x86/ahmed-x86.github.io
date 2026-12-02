@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tux Store: A lightweight, native software store for Linux built specifically for Arch Linux in Rust with a Slint interface.">
+    <meta name="keywords" content="Ahmed x86, ahmedx86, Tux Store, tux_store, Arch Linux software store, Rust, Slint, pacman GUI, apt, Linux app store">
+    <meta name="author" content="Ahmed x86">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://ahmed-x86.github.io/tux-store">
+    <meta property="og:site_name" content="Ahmed x86 Portfolio">
+    <meta property="og:title" content="Ahmed x86 | Tux Store">
+    <meta property="og:description" content="A lightweight, native software store for Linux built specifically for Arch Linux in Rust with a Slint interface.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image1.png">
+    <meta property="og:url" content="https://ahmed-x86.github.io/tux-store">
+    <meta property="og:type" content="article">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ahmed x86 | Tux Store">
+    <meta name="twitter:description" content="A lightweight, native software store for Linux built specifically for Arch Linux in Rust with a Slint interface.">
+    <meta name="twitter:image" content="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image1.png">
+    <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
+    <meta name="page-config" content='{"pageType":"project","titleKey":"tuxstore-page-title","descKey":"tuxstore-page-desc","titleDefault":"Ahmed x86 - Tux Store","descDefault":"A lightweight, native software store for Linux built specifically for Arch Linux in Rust with a Slint interface.","navLinks":[{"href":"#download","text":"Download","i18nKey":"nav-download"},{"href":"#contributors","text":"Contributors","i18nKey":"nav-contributors"},{"href":"/tux-store/wiki","text":"Wiki","i18nKey":"nav-wiki"},{"href":"/tux-store/wiki/scripts","text":"Scripts","i18nKey":"nav-scripts"},{"href":"https://github.com/ahmed-x86/tux_store","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .screenshot-card {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            background: rgba(128, 128, 128, 0.06);
+            text-align: center;
+        }
+        .screenshot-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .screenshot-card .caption {
+            padding: 0.65rem 0.75rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .download-box {
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            background: rgba(128, 128, 128, 0.06);
+            margin: 1.25rem 0;
+        }
+        .download-version-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            background: rgba(23, 147, 209, 0.18);
+            color: #1793d1;
+            margin-bottom: 0.75rem;
+        }
+        .download-assets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        .env-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .env-table th, .env-table td {
+            padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            text-align: left;
+        }
+        .contributors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.25rem;
+            margin: 1.25rem 0;
+        }
+        .contributor-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.25rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            background: rgba(128, 128, 128, 0.06);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .contributor-card:hover {
+            transform: translateY(-3px);
+            border-color: #1793d1;
+        }
+        .contributor-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 0.75rem;
+            border: 2px solid rgba(23, 147, 209, 0.4);
+        }
+        .contributor-name {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .contributor-commits {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        .contributors-status {
+            padding: 1rem;
+            border-radius: 8px;
+            background: rgba(128, 128, 128, 0.08);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="page-content">
+<section id="project-details">
+
+    <div class="badges">
+        <img src="https://img.shields.io/badge/platform-Arch%20Linux-1793d1?style=for-the-badge&logo=arch-linux&logoColor=white" alt="Arch Linux">
+        <img src="https://img.shields.io/badge/language-Rust-dea584?style=for-the-badge&logo=rust&logoColor=black" alt="Rust">
+        <img src="https://img.shields.io/badge/UI-Slint-orange?style=for-the-badge" alt="Slint">
+        <img src="https://img.shields.io/badge/package-pkg.tar.zst-1793d1?style=for-the-badge" alt="pkg.tar.zst">
+        <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=for-the-badge" alt="GPL-3.0-or-later">
+    </div>
+
+    <p>
+        <strong>Tux Store</strong> is a lightweight, native software store for Linux, built specifically for <strong>Arch Linux</strong>.
+        It is written in <strong>Rust</strong> with a <strong>Slint</strong> interface and wraps <code>pacman</code> in an app-store experience:
+        curated applications, instant search, real dependency and size details before installing, and a live progress bar that follows pacman's actual phases.
+    </p>
+
+    <p>
+        This is <strong>not just a pacman GUI</strong> — and not only a collection of add-on scripts. Almost everything you see is driven by files in <code>data/</code>:
+    </p>
+    <ul>
+        <li><code>data/categories.json</code> — curated Home shelves, in the order you choose.</li>
+        <li><code>data/group-families.json</code> — merges related pacman groups (GNOME, KDE, Xorg…) into one family instead of many rows.</li>
+        <li><code>data/hidden_packages.json</code> — hides packages across Home, search, categories, groups, repositories and (optionally) Installed.</li>
+        <li><code>data/special_case_packages/</code> — add-ons and language packs attached to a parent package (LibreOffice, VLC, Wine, Vim…).</li>
+        <li><code>data/addon_categories/</code> — custom add-on categories with their own titles, icons and keywords, alongside AppStream categories.</li>
+        <li><code>data/scripts/</code> — interactive add-on packages: one JSON file describes a guided install / uninstall flow, with variables, checks, choices, progress, screenshots and install records.</li>
+        <li><code>data/images/</code> — bundled icons, per-package icon aliases, remote icon links and the Home cover carousel.</li>
+        <li><code>data/screenshots/</code> — screenshots per package or add-on, from local files, trusted links or Flathub.</li>
+    </ul>
+    <p>
+        Arch (<code>pacman</code> / <code>libalpm</code>) and Debian-family (<code>apt</code> / <code>dpkg</code>) are supported today; <strong><code>dnf</code> support is coming soon</strong>.
+    </p>
+
+    <hr class="section-divider">
+
+    <h2>Screenshots</h2>
+    <div class="screenshots-grid">
+        <div class="screenshot-card">
+            <img src="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image1.png" alt="Home page" loading="lazy">
+            <div class="caption">Home page</div>
+        </div>
+        <div class="screenshot-card">
+            <img src="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image2.png" alt="Package details" loading="lazy">
+            <div class="caption">Package details</div>
+        </div>
+        <div class="screenshot-card">
+            <img src="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image3.png" alt="A package with language packs" loading="lazy">
+            <div class="caption">A package with language packs</div>
+        </div>
+        <div class="screenshot-card">
+            <img src="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image4.png" alt="Searching for a package" loading="lazy">
+            <div class="caption">Searching for a package</div>
+        </div>
+        <div class="screenshot-card">
+            <img src="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image5.png" alt="Settings" loading="lazy">
+            <div class="caption">Settings</div>
+        </div>
+        <div class="screenshot-card">
+            <img src="https://raw.githubusercontent.com/ahmed-x86/tux_store/main/image6.png" alt="Categories" loading="lazy">
+            <div class="caption">Categories</div>
+        </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2 id="download">Download</h2>
+    <div class="download-box">
+        <div id="latest-version-badge" class="download-version-badge">Checking latest release...</div>
+        <p id="latest-release-info">Fetching the latest release details from GitHub...</p>
+        <div class="download-assets" id="download-assets">
+            <a href="https://github.com/ahmed-x86/tux_store/releases/latest" target="_blank" class="btn btn--primary">
+                Download Latest Release
+            </a>
+        </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>How It Is Built</h2>
+    <p>
+        The build produces a small executable surrounded by shared libraries (<code>.so</code>).
+        The libraries never call one another directly: they talk over a single message bus.
+    </p>
+    <div class="code-wrapper">
+<pre><code>target/release/
+├── tux-store              the host executable (no application logic)
+├── libtux_ui.so           the Slint interface
+├── libtux_search.so       catalog, search, details, installed and update lists
+├── libtux_thumbnail.so    icons and cover images
+├── libtux_apt.so          optional apt module (apt queries run in libtux_search.so via tux-apt)
+└── libtux_install.so      privileged pacman / apt transactions</code></pre>
+    </div>
+
+    <hr class="section-divider">
+
+    <h2>Key Features</h2>
+    <ul>
+        <li><strong>An organised Home page</strong> — shelves read from <code>data/categories.json</code>, with a cover carousel at the top.</li>
+        <li><strong>Categories, groups and repositories</strong> — discovered from AppStream and your own <code>pacman</code>, with related groups merged into families.</li>
+        <li><strong>Hiding packages</strong> — put names in <code>hidden_packages.json</code> to remove them from search, Home, categories, groups, repositories and the Installed tab.</li>
+        <li><strong>Instant search</strong> as you type, with ranked and paginated results.</li>
+        <li><strong>Real size details</strong> — dependencies and sizes come from pacman's own resolver (<code>pacman -Sp</code>).</li>
+        <li><strong>A weighted progress bar</strong> that follows download, verification and installation, and never shows 100% before pacman actually finishes.</li>
+        <li><strong>Installed tab</strong> — the packages you installed explicitly, with a filter.</li>
+        <li><strong>Updates tab</strong> — pending upgrades (via <code>checkupdates</code> when available) and an <strong>Update all</strong> button.</li>
+        <li><strong>Five removal modes</strong> — from a basic removal to a full clean-up.</li>
+        <li><strong>Add-ons and language packs</strong> from <code>data/special_case_packages/*.json</code>, plus guided add-on packages with <code>"package_manager"</code> (<code>pacman</code> / <code>apt</code> / <code>dnf</code> / <code>any</code>).</li>
+        <li><strong>Smart icons</strong> — cache first, then bundled icons, then your icon theme, then a single Papirus request, with a failure cache.</li>
+        <li><strong>A Back button</strong> that walks through the packages you opened from suggestions and add-ons.</li>
+        <li><strong>Dark/light theme</strong> saved between runs.</li>
+        <li><strong>Lazy loading</strong> — only loads what is actually on screen.</li>
+    </ul>
+
+    <hr class="section-divider">
+
+    <h2>Requirements &amp; Installation</h2>
+    <p>
+        Requires Linux with <code>pacman</code>, <code>polkit</code> (for <code>pkexec</code>), and <code>util-linux</code> (for <code>script</code>).
+        Optional: <code>pacman-contrib</code> for safe update checks.
+        To build from source: <code>rust</code>, <code>base-devel</code>, <code>fontconfig</code>, <code>libxkbcommon</code>, and <code>libglvnd</code>.
+    </p>
+
+    <h3>From a Release</h3>
+    <div class="code-wrapper">
+        <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('sudo pacman -U tux-store-<version>-1-x86_64.pkg.tar.zst\n# or the portable tarball, which runs in place:\ntar xzf tux-store-<version>-x86_64-linux.tar.gz\n./tux-store-<version>/tux-store')">Copy</button>
+<pre><code>sudo pacman -U tux-store-&lt;version&gt;-1-x86_64.pkg.tar.zst
+# or the portable tarball, which runs in place:
+tar xzf tux-store-&lt;version&gt;-x86_64-linux.tar.gz
+./tux-store-&lt;version&gt;/tux-store</code></pre>
+    </div>
+
+    <h3>From Source</h3>
+    <div class="code-wrapper">
+        <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('cargo build --release\n./target/release/tux-store')">Copy</button>
+<pre><code>cargo build --release          # builds the executable and all libtux_*.so modules
+./target/release/tux-store</code></pre>
+    </div>
+    <p>To install into the system: <code>sudo make install</code>, or <code>cd packaging &amp;&amp; makepkg -si</code>.</p>
+
+    <hr class="section-divider">
+
+    <h2>Usage</h2>
+    <div class="code-wrapper">
+        <button class="copy-btn" data-i18n="btn-copy" onclick="navigator.clipboard.writeText('tux-store\ntux-store openpackage firefox\nTUX_LOG=debug tux-store')">Copy</button>
+<pre><code>tux-store                          # start the store
+tux-store openpackage firefox      # open a package page directly
+TUX_LOG=debug tux-store            # detailed log (error|warn|info|debug|trace)</code></pre>
+    </div>
+
+    <table class="env-table">
+        <thead>
+            <tr>
+                <th>Variable</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>TUX_LOG</code></td>
+                <td>Log level (<code>error|warn|info|debug|trace</code>)</td>
+            </tr>
+            <tr>
+                <td><code>TUX_MODULE_DIR</code></td>
+                <td>Where to look for <code>libtux_*.so</code></td>
+            </tr>
+            <tr>
+                <td><code>TUX_DATA_DIR</code></td>
+                <td>Location of <code>categories.json</code>, icons and covers</td>
+            </tr>
+            <tr>
+                <td><code>TUX_LAZY_STATS</code></td>
+                <td>Set to <code>1</code> to print lazy-loading counters on exit (optional)</td>
+            </tr>
+            <tr>
+                <td><code>TUX_BACKEND</code></td>
+                <td>Force a package-manager backend (<code>pacman</code>, <code>apt</code>, <code>dnf</code>, …)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>Settings and cache: <code>~/.config/tux-store/</code> and <code>~/.cache/tux-store/</code>. Licensed under <strong>GPL-3.0-or-later</strong>.</p>
+
+    <hr class="section-divider">
+
+    <h2 id="contributors">Contributors</h2>
+    <p>Developers who have contributed to <a href="https://github.com/ahmed-x86/tux_store" target="_blank">ahmed-x86/tux_store</a> on GitHub.</p>
+    <div id="contributors-status" class="contributors-status">Loading contributors from GitHub...</div>
+    <div id="contributors-grid" class="contributors-grid"></div>
+
+    <div class="action-container">
+        <a href="https://github.com/ahmed-x86/tux_store" target="_blank" class="btn-link" data-i18n="nav-github-repo">
+            View GitHub Repository
+        </a>
+    </div>
+
+</section>
+    </div>
+
+    <script>
+        (function loadLatestRelease() {
+            const badgeEl = document.getElementById('latest-version-badge');
+            const infoEl = document.getElementById('latest-release-info');
+            const assetsEl = document.getElementById('download-assets');
+
+            fetch('https://api.github.com/repos/ahmed-x86/tux_store/releases/latest')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('GitHub API returned ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const version = data.tag_name || data.name || 'Latest';
+                    const published = data.published_at
+                        ? new Date(data.published_at).toLocaleDateString()
+                        : '';
+                    badgeEl.textContent = 'Latest Version: ' + version;
+                    infoEl.textContent = (data.name && data.name !== version ? data.name + ' — ' : '') +
+                        (published ? 'Released on ' + published : 'Available on GitHub Releases.');
+
+                    if (Array.isArray(data.assets) && data.assets.length > 0) {
+                        assetsEl.innerHTML = '';
+                        data.assets.forEach(asset => {
+                            const link = document.createElement('a');
+                            link.href = asset.browser_download_url;
+                            link.className = 'btn btn--primary';
+                            link.textContent = 'Download ' + asset.name;
+                            assetsEl.appendChild(link);
+                        });
+                        const releasePageLink = document.createElement('a');
+                        releasePageLink.href = data.html_url || 'https://github.com/ahmed-x86/tux_store/releases/latest';
+                        releasePageLink.target = '_blank';
+                        releasePageLink.className = 'btn';
+                        releasePageLink.textContent = 'Release Notes';
+                        assetsEl.appendChild(releasePageLink);
+                    }
+                })
+                .catch(() => {
+                    badgeEl.textContent = 'Latest Release';
+                    infoEl.textContent = 'Download the latest release directly from GitHub Releases.';
+                });
+        })();
+
+        (function loadContributors() {
+            const statusEl = document.getElementById('contributors-status');
+            const gridEl = document.getElementById('contributors-grid');
+
+            fetch('https://api.github.com/repos/ahmed-x86/tux_store/contributors')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('GitHub API returned ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(contributors => {
+                    if (!Array.isArray(contributors) || contributors.length === 0) {
+                        statusEl.textContent = 'No contributors found.';
+                        return;
+                    }
+
+                    statusEl.style.display = 'none';
+                    contributors.forEach(user => {
+                        const card = document.createElement('a');
+                        card.className = 'contributor-card';
+                        card.href = user.html_url;
+                        card.target = '_blank';
+                        card.rel = 'noopener noreferrer';
+
+                        const avatar = document.createElement('img');
+                        avatar.className = 'contributor-avatar';
+                        avatar.src = user.avatar_url;
+                        avatar.alt = user.login;
+                        avatar.loading = 'lazy';
+
+                        const name = document.createElement('div');
+                        name.className = 'contributor-name';
+                        name.textContent = user.login;
+
+                        const commits = document.createElement('div');
+                        commits.className = 'contributor-commits';
+                        commits.textContent = user.contributions + (user.contributions === 1 ? ' contribution' : ' contributions');
+
+                        card.appendChild(avatar);
+                        card.appendChild(name);
+                        card.appendChild(commits);
+                        gridEl.appendChild(card);
+                    });
+                })
+                .catch(() => {
+                    statusEl.innerHTML = 'Could not load contributors from GitHub API right now. <a href="https://github.com/ahmed-x86/tux_store/graphs/contributors" target="_blank">View contributors on GitHub</a>.';
+                });
+        })();
+    </script>
+    <script src="/js/lang.js"></script>
+    <script src="/js/components.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/theme.js"></script>
+</body>
+</html>

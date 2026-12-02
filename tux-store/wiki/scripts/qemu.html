@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Beginner-friendly guide to installing and configuring QEMU/KVM, libvirt, and virt-manager on Arch Linux.">
+    <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
+    <meta name="page-config" content='{"pageType":"project","titleKey":"qemu-page-title","descKey":"qemu-page-desc","titleDefault":"Tux Store - QEMU/KVM Guide","descDefault":"Complete beginner-friendly guide to QEMU/KVM, libvirt, and virt-manager on Arch Linux.","navLinks":[{"href":"/tux-store","text":"Tux Store","i18nKey":"nav-tux-store"},{"href":"/tux-store/wiki","text":"Wiki","i18nKey":"nav-wiki"},{"href":"/tux-store/wiki/scripts","text":"Scripts","i18nKey":"nav-scripts"},{"href":"https://github.com/ahmed-x86/tux_store","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .wiki-layout {
+            display: block;
+            max-width: 100%;
+            margin-top: 1rem;
+        }
+        .wiki-content {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+        .wiki-content pre, .wiki-content .code-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        .env-table {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .env-table th, .env-table td {
+            padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            text-align: start;
+            vertical-align: top;
+        }
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+        }
+        .toc-card {
+            display: block;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            background: rgba(128, 128, 128, 0.06);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .toc-card:hover {
+            transform: translateY(-2px);
+            border-color: #7aa2f7;
+        }
+        .toc-card strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+        .toc-card span {
+            font-size: 0.82rem;
+            opacity: 0.8;
+        }
+        .pkg-link {
+            display: inline-block;
+            padding: 0.12rem 0.45rem;
+            border-radius: 6px;
+            border: 1px solid rgba(122, 162, 247, 0.4);
+            background: rgba(122, 162, 247, 0.1);
+            text-decoration: none;
+            font-size: 0.88em;
+            margin: 0.1rem 0.15rem 0.1rem 0;
+        }
+        .pkg-link:hover {
+            background: rgba(122, 162, 247, 0.22);
+            border-color: #7aa2f7;
+        }
+    </style>
+</head>
+<body>
+    <div id="page-content">
+        <section id="project-details">
+            <div class="wiki-layout">
+                <main class="wiki-content">
+                    <article class="wiki-article active">
+                        <h1 data-i18n="qemu-h1">QEMU/KVM + libvirt + virt-manager on Arch Linux</h1>
+                        <p data-i18n="qemu-intro">A beginner-friendly guide to running fast, near-native Virtual Machines (Linux, Windows 10/11, etc.) on Arch Linux using <strong>QEMU/KVM</strong>, <strong>libvirt</strong>, and <strong>virt-manager</strong>, based on the <a href="https://wiki.archlinux.org/title/QEMU" target="_blank">Arch Wiki QEMU</a>, <a href="https://wiki.archlinux.org/title/Libvirt" target="_blank">Libvirt</a>, and <a href="https://wiki.archlinux.org/title/Virt-manager" target="_blank">Virt-manager</a> pages.</p>
+
+                        <div class="callout callout--info" data-i18n="qemu-callout-fit">
+                            <strong>How the pieces fit together:</strong>
+                            <strong>KVM</strong> (built into the Linux kernel) gives your VMs direct access to CPU hardware virtualization (Intel VT-x / AMD-V).
+                            <strong>QEMU</strong> runs the virtual hardware.
+                            <strong>libvirt</strong> manages VMs, storage, and networking in the background.
+                            <strong>virt-manager</strong> gives you an easy graphical window to create and control your VMs.
+                        </div>
+
+                        <div class="toc-grid">
+                            <a href="#hardware-check" class="toc-card">
+                                <strong data-i18n="qemu-toc-1-t">1. Check CPU Virtualization</strong>
+                                <span data-i18n="qemu-toc-1-s">Make sure KVM is enabled in BIOS</span>
+                            </a>
+                            <a href="#choose-qemu" class="toc-card">
+                                <strong data-i18n="qemu-toc-2-t">2. Choose &amp; Install Packages</strong>
+                                <span data-i18n="qemu-toc-2-s">Desktop vs. Full vs. Minimal setups</span>
+                            </a>
+                            <a href="#libvirt-permissions" class="toc-card">
+                                <strong data-i18n="qemu-toc-3-t">3. Service &amp; User Access</strong>
+                                <span data-i18n="qemu-toc-3-s">Enable libvirtd &amp; join the libvirt group</span>
+                            </a>
+                            <a href="#network-verify" class="toc-card">
+                                <strong data-i18n="qemu-toc-4-t">4. Default NAT Network &amp; Verify</strong>
+                                <span data-i18n="qemu-toc-4-s">Ensure VMs get internet access</span>
+                            </a>
+                            <a href="#first-vm" class="toc-card">
+                                <strong data-i18n="qemu-toc-5-t">5. Create Your First VM</strong>
+                                <span data-i18n="qemu-toc-5-s">GUI (virt-manager) &amp; UEFI / Windows 11</span>
+                            </a>
+                            <a href="#cli-alternatives" class="toc-card">
+                                <strong data-i18n="qemu-toc-6-t">6. Other GUIs &amp; QEMU CLI</strong>
+                                <span data-i18n="qemu-toc-6-s">Cockpit, GNOME Boxes, Quickgui &amp; qemu-img</span>
+                            </a>
+                            <a href="#troubleshooting" class="toc-card">
+                                <strong data-i18n="qemu-toc-7-t">7. Troubleshooting &amp; Uninstall</strong>
+                                <span data-i18n="qemu-toc-7-s">Common errors &amp; clean removal</span>
+                            </a>
+                        </div>
+
+                        <h2 id="hardware-check" data-i18n="qemu-s1-h2">1. Check Hardware Virtualization (KVM)</h2>
+                        <p data-i18n="qemu-s1-p1">Before installing anything, check if your CPU supports virtualization (Intel <code>vmx</code> or AMD <code>svm</code>) and has it turned on:</p>
+                        <div class="code-wrapper"><pre><code>grep -Eoc '(vmx|svm)' /proc/cpuinfo</code></pre></div>
+                        <ul>
+                            <li data-i18n="qemu-s1-li1">If the number is <strong>greater than 0</strong>, you are good to go.</li>
+                            <li data-i18n="qemu-s1-li2">If the result is <strong>0</strong>, reboot into your BIOS/UEFI settings and enable <strong>Intel VT-x / Virtualization Technology</strong> or <strong>AMD-V / SVM Mode</strong>.</li>
+                        </ul>
+                        <p data-i18n="qemu-s1-p2">Verify that the <code>/dev/kvm</code> device exists:</p>
+                        <div class="code-wrapper"><pre><code>ls -l /dev/kvm</code></pre></div>
+                        <p data-i18n="qemu-s1-p3">If it is missing on bare metal, load the kernel module manually:</p>
+                        <div class="code-wrapper"><pre><code>sudo modprobe kvm_intel   # for Intel CPUs
+sudo modprobe kvm_amd     # for AMD CPUs</code></pre></div>
+
+                        <h2 id="choose-qemu" data-i18n="qemu-s2-h2">2. Choose &amp; Install Your QEMU Packages</h2>
+                        <p data-i18n="qemu-s2-p1">Arch splits QEMU into three main packages that conflict with each other — <strong>pick only ONE</strong>:</p>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="qemu-s2-th1">Package</th>
+                                    <th data-i18n="qemu-s2-th2">What you get</th>
+                                    <th data-i18n="qemu-s2-th3">Best for</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><a class="pkg-link" href="https://archlinux.org/packages/?name=qemu-desktop" target="_blank"><code>qemu-desktop</code></a></td>
+                                    <td data-i18n="qemu-s2-r1-c2">x86_64 emulation with GUI display (GTK/SPICE), audio, and USB passthrough.</td>
+                                    <td data-i18n="qemu-s2-r1-c3"><strong>Recommended</strong> for most desktop users running Linux or Windows VMs.</td>
+                                </tr>
+                                <tr>
+                                    <td><a class="pkg-link" href="https://archlinux.org/packages/?name=qemu-full" target="_blank"><code>qemu-full</code></a></td>
+                                    <td data-i18n="qemu-s2-r2-c2">All CPU architectures (ARM, RISC-V, PowerPC, etc.) and all storage backends.</td>
+                                    <td data-i18n="qemu-s2-r2-c3">Emulating non-x86 systems or needing every optional backend.</td>
+                                </tr>
+                                <tr>
+                                    <td><a class="pkg-link" href="https://archlinux.org/packages/?name=qemu-base" target="_blank"><code>qemu-base</code></a></td>
+                                    <td data-i18n="qemu-s2-r3-c2">Minimal x86 QEMU with no GUI or audio backends.</td>
+                                    <td data-i18n="qemu-s2-r3-c3">Headless servers managed via SSH and <code>virsh</code>.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3 data-i18n="qemu-s2-h3a">Option A: Recommended Desktop Setup</h3>
+                        <p data-i18n="qemu-s2-pa">Includes QEMU, libvirt, virt-manager, and <code>dnsmasq</code> for VM internet:</p>
+                        <div class="code-wrapper"><pre><code>sudo pacman -Syu --needed qemu-desktop libvirt virt-manager dnsmasq</code></pre></div>
+
+                        <h3 data-i18n="qemu-s2-h3b">Option B: Full Desktop Setup (with UEFI &amp; Windows 11 TPM 2.0)</h3>
+                        <p data-i18n="qemu-s2-pb">Adds <a class="pkg-link" href="https://archlinux.org/packages/?name=edk2-ovmf" target="_blank"><code>edk2-ovmf</code></a> (UEFI firmware), <a class="pkg-link" href="https://archlinux.org/packages/?name=swtpm" target="_blank"><code>swtpm</code></a> (TPM 2.0 emulator needed by Windows 11), <a class="pkg-link" href="https://archlinux.org/packages/?name=virt-viewer" target="_blank"><code>virt-viewer</code></a>, and <a class="pkg-link" href="https://archlinux.org/packages/?name=iptables-nft" target="_blank"><code>iptables-nft</code></a>:</p>
+                        <div class="code-wrapper"><pre><code>sudo pacman -Syu --needed qemu-full libvirt virt-manager virt-viewer dnsmasq \
+  edk2-ovmf swtpm iptables-nft</code></pre></div>
+
+                        <h3 data-i18n="qemu-s2-h3c">Option C: Headless / CLI-Only Server Setup</h3>
+                        <div class="code-wrapper"><pre><code>sudo pacman -Syu --needed qemu-base libvirt virt-install dnsmasq</code></pre></div>
+
+                        <div class="callout callout--info" data-i18n="qemu-callout-ipt">
+                            <strong>Tip:</strong> If pacman asks about replacing <code>iptables</code> with <code>iptables-nft</code>, accept it. It prevents libvirt firewall errors on modern Arch systems.
+                        </div>
+
+                        <h2 id="libvirt-permissions" data-i18n="qemu-s3-h2">3. Enable <code>libvirtd</code> &amp; Grant User Permissions</h2>
+                        <p data-i18n="qemu-s3-p1">Start the libvirt background service and enable it on boot:</p>
+                        <div class="code-wrapper"><pre><code>sudo systemctl enable --now libvirtd.service</code></pre></div>
+                        <p data-i18n="qemu-s3-p1-alt"><em>(Alternative: <code>sudo systemctl enable --now libvirtd.socket</code> starts libvirt only when needed.)</em></p>
+
+                        <p data-i18n="qemu-s3-p2">Next, add your user to the <code>libvirt</code> group so you can manage VMs without typing <code>sudo</code> every time:</p>
+                        <div class="code-wrapper"><pre><code>sudo usermod -aG libvirt "$USER"</code></pre></div>
+
+                        <div class="callout callout--warning" data-i18n="qemu-callout-relogin">
+                            <strong>Important:</strong> Log out and log back in (or reboot) for the new <code>libvirt</code> group to take effect! Check with <code>groups</code> to confirm <code>libvirt</code> is listed.
+                        </div>
+
+                        <h2 id="network-verify" data-i18n="qemu-s4-h2">4. Start the Default Virtual Network (NAT) &amp; Verify</h2>
+                        <p data-i18n="qemu-s4-p1">By default, VMs share your host's internet connection through libvirt's <code>default</code> NAT network. Check if it is active and set to autostart:</p>
+                        <div class="code-wrapper"><pre><code>sudo virsh net-list --all</code></pre></div>
+                        <p data-i18n="qemu-s4-p2">If <code>default</code> is inactive, start it and enable autostart:</p>
+                        <div class="code-wrapper"><pre><code>sudo virsh net-start default
+sudo virsh net-autostart default</code></pre></div>
+                        <p data-i18n="qemu-s4-p3">If <code>default</code> does not appear at all, define it first:</p>
+                        <div class="code-wrapper"><pre><code>sudo virsh net-define /usr/share/libvirt/networks/default.xml
+sudo virsh net-autostart default
+sudo virsh net-start default</code></pre></div>
+
+                        <p data-i18n="qemu-s4-p4">Now verify both KVM and your user's connection to libvirt (an empty VM list is normal on a fresh setup):</p>
+                        <div class="code-wrapper"><pre><code>lsmod | grep kvm
+virsh --connect qemu:///system list --all</code></pre></div>
+
+                        <h2 id="first-vm" data-i18n="qemu-s5-h2">5. Create Your First VM (Linux or Windows 11)</h2>
+                        <ol>
+                            <li data-i18n="qemu-s5-li1">Download the OS ISO file you want to test or install.</li>
+                            <li data-i18n="qemu-s5-li2">Open <strong>Virtual Machine Manager</strong> (<code>virt-manager</code>) and make sure it connects to <strong>QEMU/KVM</strong> (<code>qemu:///system</code>).</li>
+                            <li data-i18n="qemu-s5-li3">Click <strong>Create a new virtual machine</strong> &rarr; <strong>Local install media</strong> &rarr; pick your ISO &rarr; set RAM, CPUs, and disk size.</li>
+                            <li><span data-i18n="qemu-s5-li4">Before finishing, tick <strong>Customize configuration before install</strong> if you want UEFI or Windows 11 support:</span>
+                                <ul>
+                                    <li data-i18n="qemu-s5-sub1"><strong>UEFI Boot:</strong> Under <em>Overview &rarr; Firmware</em>, select <strong>UEFI x86_64</strong> (requires <code>edk2-ovmf</code>).</li>
+                                    <li data-i18n="qemu-s5-sub2"><strong>Windows 11 TPM 2.0:</strong> Click <em>Add Hardware &rarr; TPM &rarr; Emulated</em>, Model <strong>CRB</strong>, Version <strong>2.0</strong> (requires <code>swtpm</code>).</li>
+                                    <li data-i18n="qemu-s5-sub3"><strong>Fast Windows Disk/Network:</strong> Install the <a class="pkg-link" href="https://aur.archlinux.org/packages/virtio-win/" target="_blank"><code>virtio-win</code></a> drivers ISO in Windows if using VirtIO storage/network devices.</li>
+                                    <li data-i18n="qemu-s5-sub4"><strong>3D Acceleration (Linux guests):</strong> Set <em>Video &rarr; Virtio</em> (with 3D acceleration) and <em>Display Spice &rarr; OpenGL</em>.</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <p data-i18n="qemu-s5-p1">System VM disk images are stored in <code>/var/lib/libvirt/images/</code> by default.</p>
+
+                        <h2 id="cli-alternatives" data-i18n="qemu-s6-h2">6. Alternative QEMU GUIs &amp; Essential CLI Commands</h2>
+                        <h3 data-i18n="qemu-s6-h3a">Alternative GUIs to <code>virt-manager</code></h3>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="qemu-s6-th1">Tool</th>
+                                    <th data-i18n="qemu-s6-th2">Install</th>
+                                    <th data-i18n="qemu-s6-th3">Best for</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><a class="pkg-link" href="https://archlinux.org/packages/?name=cockpit-machines" target="_blank"><code>cockpit</code> + <code>cockpit-machines</code></a></td>
+                                    <td data-i18n="qemu-s6-r1-c2">Official repos (<code>https://localhost:9090</code>)</td>
+                                    <td data-i18n="qemu-s6-r1-c3">Web-based VM management on headless servers or remote machines (uses libvirt).</td>
+                                </tr>
+                                <tr>
+                                    <td><a class="pkg-link" href="https://archlinux.org/packages/?name=gnome-boxes" target="_blank"><code>gnome-boxes</code></a></td>
+                                    <td data-i18n="qemu-s6-r2-c2">Official repos</td>
+                                    <td data-i18n="qemu-s6-r2-c3">Simplest one-click desktop app using per-user <code>qemu:///session</code> (fewer advanced settings).</td>
+                                </tr>
+                                <tr>
+                                    <td><a class="pkg-link" href="https://aur.archlinux.org/packages/quickgui-bin/" target="_blank"><code>quickgui-bin</code></a> / <a class="pkg-link" href="https://aur.archlinux.org/packages/quickemu/" target="_blank"><code>quickemu</code></a></td>
+                                    <td>AUR (<code>yay -S quickemu quickgui-bin</code>)</td>
+                                    <td data-i18n="qemu-s6-r3-c3">Auto-downloads Linux/Windows/macOS ISOs and runs QEMU directly with optimized defaults.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3 data-i18n="qemu-s6-h3b">Quick <code>qemu-img</code> &amp; Direct QEMU CLI</h3>
+                        <p data-i18n="qemu-s6-pb">You can also run QEMU directly without libvirt using <code>qemu-img</code> and <code>qemu-system-x86_64</code>:</p>
+                        <div class="code-wrapper"><pre><code># Create a 30 GiB dynamic virtual disk
+qemu-img create -f qcow2 disk.qcow2 30G
+
+# Boot an ISO with KVM acceleration, 4 CPU cores, 4 GiB RAM, and VirtIO graphics
+qemu-system-x86_64 \
+  -enable-kvm -cpu host -smp 4 -m 4G \
+  -drive file=disk.qcow2,if=virtio \
+  -cdrom /path/to/image.iso -boot d \
+  -nic user,model=virtio-net-pci \
+  -vga virtio -display gtk,gl=on \
+  -device usb-tablet</code></pre></div>
+                        <p data-i18n="qemu-s6-tip"><em>Tip: Press <code>Ctrl + Alt + G</code> to release the mouse cursor from a QEMU GTK window.</em></p>
+
+                        <h2 id="troubleshooting" data-i18n="qemu-s7-h2">7. Troubleshooting &amp; Uninstalling</h2>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="qemu-s7-th1">Problem</th>
+                                    <th data-i18n="qemu-s7-th2">How to fix it</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td data-i18n="qemu-s7-r1-c1">"Cannot connect to libvirt" in virt-manager</td><td data-i18n="qemu-s7-r1-c2">Run <code>sudo systemctl enable --now libvirtd.service</code>.</td></tr>
+                                <tr><td data-i18n="qemu-s7-r2-c1">"Permission denied" on <code>qemu:///system</code></td><td data-i18n="qemu-s7-r2-c2">Confirm <code>groups</code> shows <code>libvirt</code>; log out completely and log back in.</td></tr>
+                                <tr><td data-i18n="qemu-s7-r3-c1">Default network won't start / firewall error</td><td data-i18n="qemu-s7-r3-c2">Install <code>iptables-nft</code> and <code>dnsmasq</code>, then run <code>sudo systemctl restart libvirtd.service</code>.</td></tr>
+                                <tr><td data-i18n="qemu-s7-r4-c1">No UEFI option in virt-manager</td><td data-i18n="qemu-s7-r4-c2">Install <code>edk2-ovmf</code> and restart <code>libvirtd.service</code>.</td></tr>
+                                <tr><td data-i18n="qemu-s7-r5-c1">Windows 11 says PC doesn't meet requirements</td><td data-i18n="qemu-s7-r5-c2">Install <code>swtpm</code> + <code>edk2-ovmf</code>; select UEFI firmware and add an emulated TPM 2.0 device.</td></tr>
+                                <tr><td data-i18n="qemu-s7-r6-c1">Slow VM performance</td><td data-i18n="qemu-s7-r6-c2">Confirm <code>/dev/kvm</code> exists, use VirtIO disk/network, and set CPU model to <code>host-passthrough</code>.</td></tr>
+                            </tbody>
+                        </table>
+
+                        <h3 data-i18n="qemu-s7-h3">Uninstalling QEMU &amp; libvirt</h3>
+                        <div class="code-wrapper"><pre><code>sudo systemctl disable --now libvirtd.service libvirtd.socket
+sudo pacman -Rns virt-manager libvirt qemu-desktop   # or qemu-full / qemu-base
+sudo gpasswd -d "$USER" libvirt</code></pre></div>
+                        <p data-i18n="qemu-s7-note"><em>Note: Existing VM disk images in <code>/var/lib/libvirt/images/</code> are kept untouched unless you delete them manually.</em></p>
+                    </article>
+                </main>
+            </div>
+        </section>
+    </div>
+    <script src="/js/lang.js"></script>
+    <script src="/js/components.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/theme.js"></script>
+</body>
+</html>

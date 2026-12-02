@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Beginner-friendly guide to installing and configuring Waydroid on Arch Linux (waydroid-id-1).">
+    <link rel="icon" href="https://github.com/ahmed-x86.png" type="image/png">
+    <meta name="page-config" content='{"pageType":"project","titleKey":"wd-page-title","descKey":"wd-page-desc","titleDefault":"Tux Store - Waydroid Guide","descDefault":"Run Android apps on Arch Linux with Waydroid, kernel binder setup, NVIDIA/iGPU acceleration, and desktop integration.","navLinks":[{"href":"/tux-store","text":"Tux Store","i18nKey":"nav-tux-store"},{"href":"/tux-store/wiki","text":"Wiki","i18nKey":"nav-wiki"},{"href":"/tux-store/wiki/scripts","text":"Scripts","i18nKey":"nav-scripts"},{"href":"https://github.com/ahmed-x86/tux_store","text":"GitHub Repo","i18nKey":"nav-github-repo","target":"_blank"}]}'>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .wiki-layout {
+            display: block;
+            max-width: 100%;
+            margin-top: 1rem;
+        }
+        .wiki-content {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+        .wiki-content pre, .wiki-content .code-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+        .env-table {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        .env-table th, .env-table td {
+            padding: 0.65rem 0.85rem;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            text-align: start;
+            vertical-align: top;
+        }
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+        }
+        .toc-card {
+            display: block;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            background: rgba(128, 128, 128, 0.06);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .toc-card:hover {
+            transform: translateY(-2px);
+            border-color: #7aa2f7;
+        }
+        .toc-card strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+        .toc-card span {
+            font-size: 0.82rem;
+            opacity: 0.8;
+        }
+        .pkg-link {
+            display: inline-block;
+            padding: 0.12rem 0.45rem;
+            border-radius: 6px;
+            border: 1px solid rgba(122, 162, 247, 0.4);
+            background: rgba(122, 162, 247, 0.1);
+            text-decoration: none;
+            font-size: 0.88em;
+            margin: 0.1rem 0.15rem 0.1rem 0;
+        }
+        .pkg-link:hover {
+            background: rgba(122, 162, 247, 0.22);
+            border-color: #7aa2f7;
+        }
+    </style>
+</head>
+<body>
+    <div id="page-content">
+        <section id="project-details">
+            <div class="wiki-layout">
+                <main class="wiki-content">
+                    <article class="wiki-article active">
+                        <h1 data-i18n="wd-h1">Waydroid on Arch Linux (Android Apps)</h1>
+                        <p data-i18n="wd-intro">A beginner-friendly guide based on Tux Store's automated <strong>Install Waydroid</strong> script (<code>waydroid-id-1</code>) and the <a href="https://wiki.archlinux.org/title/Waydroid" target="_blank">Arch Wiki Waydroid</a> guide.</p>
+
+                        <div class="callout callout--info" data-i18n="wd-callout-tux">
+                            <strong>What is Waydroid?</strong> Waydroid runs a full Android system inside a lightweight Linux container (LXC) directly on your desktop — no slow hardware emulation needed. The Tux Store script automates kernel checks, GPU acceleration (including NVIDIA), window modes, and shared folders in <code>~/android-files</code>.
+                        </div>
+
+                        <div class="toc-grid">
+                            <a href="#requirements" class="toc-card">
+                                <strong data-i18n="wd-toc-1-t">1. Requirements &amp; Kernel Binder</strong>
+                                <span data-i18n="wd-toc-1-s">Wayland session &amp; binder module</span>
+                            </a>
+                            <a href="#gpu-modes" class="toc-card">
+                                <strong data-i18n="wd-toc-2-t">2. Graphics Acceleration</strong>
+                                <span data-i18n="wd-toc-2-s">NVIDIA AUR build, Intel/AMD iGPU, or CPU</span>
+                            </a>
+                            <a href="#install-setup" class="toc-card">
+                                <strong data-i18n="wd-toc-3-t">3. Install &amp; Container Service</strong>
+                                <span data-i18n="wd-toc-3-s">Packages, waydroid-nvidia-bin &amp; systemd</span>
+                            </a>
+                            <a href="#windows-options" class="toc-card">
+                                <strong data-i18n="wd-toc-4-t">4. Windows, Size &amp; Options</strong>
+                                <span data-i18n="wd-toc-4-s">Multi-window, resolution, USB &amp; files</span>
+                            </a>
+                            <a href="#first-launch" class="toc-card">
+                                <strong data-i18n="wd-toc-5-t">5. First Launch &amp; Shared Files</strong>
+                                <span data-i18n="wd-toc-5-s">Downloading the image &amp; ~/android-files</span>
+                            </a>
+                            <a href="#uninstall" class="toc-card">
+                                <strong data-i18n="wd-toc-6-t">6. Troubleshooting &amp; Uninstall</strong>
+                                <span data-i18n="wd-toc-6-s">NVIDIA updates &amp; clean removal</span>
+                            </a>
+                        </div>
+
+                        <h2 id="requirements" data-i18n="wd-s1-h2">1. Requirements &amp; Kernel Binder Check</h2>
+                        <p data-i18n="wd-s1-p1">Waydroid needs two things before it can run:</p>
+                        <ul>
+                            <li data-i18n="wd-s1-li1"><strong>A Wayland session:</strong> Waydroid works natively on Wayland desktops (KDE Plasma Wayland, GNOME Wayland, Hyprland, Sway). On X11 you would need a nested Wayland compositor like <code>weston</code> or <code>cage</code>.</li>
+                            <li data-i18n="wd-s1-li2"><strong>Android <code>binder</code> in the kernel:</strong> Needs <code>rust_binder</code> (newer kernels), <code>binder_linux</code> (e.g. <code>linux-zen</code> or <a class="pkg-link" href="https://aur.archlinux.org/packages/binder_linux-dkms/" target="_blank"><code>binder_linux-dkms</code></a> from the AUR), or built-in binder support.</li>
+                        </ul>
+                        <div class="code-wrapper"><pre><code># Check if your running kernel supports Android binder
+modinfo -n rust_binder 2&gt;/dev/null || modinfo -n binder_linux 2&gt;/dev/null || grep -qw binder /proc/filesystems &amp;&amp; echo "Binder supported"</code></pre></div>
+                        <p data-i18n="wd-s1-p2">If using <code>binder_linux</code> as a loadable module, make sure it loads with the three binder devices and persists across reboots:</p>
+                        <div class="code-wrapper"><pre><code>echo "options binder_linux devices=binder,hwbinder,vndbinder" | sudo tee /etc/modprobe.d/waydroid.conf
+echo "binder_linux" | sudo tee /etc/modules-load.d/waydroid.conf
+sudo modprobe binder_linux</code></pre></div>
+
+                        <h2 id="gpu-modes" data-i18n="wd-s2-h2">2. Graphics Acceleration Modes</h2>
+                        <p data-i18n="wd-s2-p1">How Android renders graphics depends on your GPU:</p>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="wd-s2-th1">Mode</th>
+                                    <th data-i18n="wd-s2-th2">Package / Property</th>
+                                    <th data-i18n="wd-s2-th3">Best for &amp; requirements</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-i18n="wd-s2-r1-c1"><strong>NVIDIA GPU</strong></td>
+                                    <td><a class="pkg-link" href="https://aur.archlinux.org/packages/waydroid-nvidia-bin/" target="_blank"><code>waydroid-nvidia-bin</code></a> (AUR)</td>
+                                    <td data-i18n="wd-s2-r1-c3">GTX 900 and newer (driver 550+ recommended). Replaces normal <code>waydroid</code>, needs <code>nvidia_drm.modeset=1</code> and a Wayland session running on the NVIDIA GPU.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="wd-s2-r2-c1"><strong>Integrated / AMD / Intel GPU</strong></td>
+                                    <td><a class="pkg-link" href="https://archlinux.org/packages/?name=waydroid" target="_blank"><code>waydroid</code></a> + <code>gralloc.gbm.device</code></td>
+                                    <td data-i18n="wd-s2-r2-c3">Best out-of-the-box experience. Uses your Intel/AMD render node (<code>/dev/dri/renderD*</code>).</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="wd-s2-r3-c1"><strong>CPU (Software rendering)</strong></td>
+                                    <td><code>ro.hardware.egl=swiftshader</code></td>
+                                    <td data-i18n="wd-s2-r3-c3">Works on any computer when GPU acceleration isn't available, though graphics are slower.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h2 id="install-setup" data-i18n="wd-s3-h2">3. Install Waydroid &amp; Enable the Service</h2>
+                        <h3 data-i18n="wd-s3-h3a">Option A: Standard Install (Intel / AMD / CPU)</h3>
+                        <div class="code-wrapper"><pre><code>sudo pacman -S --needed waydroid
+sudo systemctl enable --now waydroid-container.service</code></pre></div>
+
+                        <h3 data-i18n="wd-s3-h3b">Option B: NVIDIA Accelerated Install (AUR)</h3>
+                        <p data-i18n="wd-s3-pb">Build and install <code>waydroid-nvidia-bin</code> as a normal user (replaces the official <code>waydroid</code> package), then run its setup helper as root:</p>
+                        <div class="code-wrapper"><pre><code>yay -S --needed waydroid-nvidia-bin
+sudo systemctl enable waydroid-container.service
+sudo waydroid-nvidia-setup
+sudo systemctl restart waydroid-container.service</code></pre></div>
+
+                        <div class="callout callout--warning" data-i18n="wd-callout-nvidia">
+                            <strong>Important for NVIDIA users:</strong> Whenever your NVIDIA driver updates, you <strong>must</strong> run <code>sudo waydroid-nvidia-setup</code> again — otherwise Waydroid will refuse to start.
+                        </div>
+
+                        <h2 id="windows-options" data-i18n="wd-s4-h2">4. Window Mode, Screen Size &amp; Extra Options</h2>
+                        <p data-i18n="wd-s4-p1">You can customize how Android behaves via Waydroid properties (stored in <code>/var/lib/waydroid/waydroid.cfg</code> under <code>[properties]</code>). After changing properties, apply them with <code>sudo waydroid upgrade --offline</code>:</p>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="wd-s4-th1">Setting</th>
+                                    <th data-i18n="wd-s4-th2">Property</th>
+                                    <th data-i18n="wd-s4-th3">What it does</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-i18n="wd-s4-r1-c1"><strong>Multi-window mode</strong></td>
+                                    <td><code>persist.waydroid.multi_windows=true</code></td>
+                                    <td data-i18n="wd-s4-r1-c3">Opens each Android app in its own Linux desktop window instead of one phone-like screen.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="wd-s4-r2-c1"><strong>Screen size</strong></td>
+                                    <td><code>persist.waydroid.width</code> / <code>height</code></td>
+                                    <td data-i18n="wd-s4-r2-c3">Set fixed dimensions in single-window mode, e.g. Compact (<code>576×1024</code>) or Large (<code>720×1280</code>).</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="wd-s4-r3-c1"><strong>Keep Android awake</strong></td>
+                                    <td><code>persist.waydroid.suspend=false</code></td>
+                                    <td data-i18n="wd-s4-r3-c3">Prevents the Android container from sleeping when no app window is open (uses more battery).</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="wd-s4-r4-c1"><strong>Reverse scrolling</strong></td>
+                                    <td><code>persist.waydroid.reverse_scrolling=true</code></td>
+                                    <td data-i18n="wd-s4-r4-c3">Enables natural (inverted) scrolling direction inside Android apps.</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="wd-s4-r5-c1"><strong>USB / device hotplug</strong></td>
+                                    <td><code>persist.waydroid.uevent=true</code></td>
+                                    <td data-i18n="wd-s4-r5-c3">Lets Android access newly plugged-in devices directly.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h2 id="first-launch" data-i18n="wd-s5-h2">5. First Launch &amp; Shared Android Files</h2>
+                        <ul>
+                            <li data-i18n="wd-s5-li1"><strong>Standard setup:</strong> Open <strong>Waydroid</strong> from your app menu (or run <code>sudo waydroid init</code>) to download the Android system image on first run.</li>
+                            <li data-i18n="wd-s5-li2"><strong>NVIDIA setup:</strong> <code>waydroid-nvidia-setup</code> already downloads and tests the image for you. Start a session with <code>waydroid session start</code>.</li>
+                            <li data-i18n="wd-s5-li3"><strong>Shared folders (<code>~/android-files</code>):</strong> The Tux Store add-on links <code>~/android-files/</code> (<code>Download</code>, <code>DCIM</code>, <code>Pictures</code>, <code>Movies</code>, <code>Music</code>, <code>Documents</code>) directly to <code>~/.local/share/waydroid/data/media/0/</code> so you can drag and drop files easily.</li>
+                        </ul>
+
+                        <h2 id="uninstall" data-i18n="wd-s6-h2">6. Troubleshooting &amp; Clean Uninstall</h2>
+                        <p data-i18n="wd-s6-p1">If you want to completely remove Waydroid, its container service, the Android system image, and all Android app data:</p>
+                        <div class="code-wrapper"><pre><code>waydroid session stop
+sudo systemctl disable --now waydroid-container.service
+sudo pacman -Rns waydroid              # or waydroid-nvidia-bin
+sudo rm -rf /var/lib/waydroid /var/lib/waydroid-nvidia
+rm -rf ~/.local/share/waydroid ~/.local/share/applications/waydroid.*.desktop ~/android-files</code></pre></div>
+                        <div class="callout callout--danger" data-i18n="wd-callout-mounts">
+                            <strong>Folders still mounted?</strong> If removing <code>/var/lib/waydroid</code> or <code>~/.local/share/waydroid</code> fails with "Device or resource busy", restart your computer once so the container mounts clear, then delete the folders.
+                        </div>
+
+                        <hr>
+
+                        <h2 data-i18n="wd-meta-h2">Script Metadata (<code>waydroid-id-1</code>)</h2>
+                        <table class="env-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="wd-meta-th1">Field</th>
+                                    <th data-i18n="wd-meta-th2">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>id</code></td><td><code>waydroid-id-1</code></td></tr>
+                                <tr><td><code>schema</code></td><td><code>2</code></td></tr>
+                                <tr><td><code>package_manager</code></td><td><code>pacman</code></td></tr>
+                                <tr><td><code>author</code></td><td>Tux Store Team</td></tr>
+                                <tr><td><code>version</code></td><td data-i18n="wd-meta-ver">Dynamic via <code>latest-waydroid-version.sh</code></td></tr>
+                                <tr><td><code>category</code></td><td><code>utilities</code></td></tr>
+                                <tr><td><code>uninstall</code></td><td data-i18n="wd-meta-un">Supported (<code>un_start</code>)</td></tr>
+                            </tbody>
+                        </table>
+                        <p data-i18n="wd-meta-src">Source: <a href="https://github.com/ahmed-x86/tux_store/blob/main/data/scripts/waydroid-id-1.json" target="_blank"><code>data/scripts/waydroid-id-1.json</code></a></p>
+                    </article>
+                </main>
+            </div>
+        </section>
+    </div>
+    <script src="/js/lang.js"></script>
+    <script src="/js/components.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/theme.js"></script>
+</body>
+</html>
