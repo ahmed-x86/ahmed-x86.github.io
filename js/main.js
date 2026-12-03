@@ -36,44 +36,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 3. Auth Page Logic
-    const tabSignin = document.getElementById('tab-signin');
-    const tabSignup = document.getElementById('tab-signup');
-    const formSignin = document.getElementById('form-signin');
-    const formSignup = document.getElementById('form-signup');
-
-    if (tabSignin && tabSignup && formSignin && formSignup) {
-        const redirectToHome = () => { window.location.href = '/'; };
-
-        tabSignin.addEventListener('click', () => {
-            tabSignin.classList.add('active');
-            tabSignup.classList.remove('active');
-            formSignin.style.display = 'block';
-            formSignup.style.display = 'none';
-        });
-
-        tabSignup.addEventListener('click', () => {
-            tabSignup.classList.add('active');
-            tabSignin.classList.remove('active');
-            formSignup.style.display = 'block';
-            formSignin.style.display = 'none';
-        });
-
-        formSignin.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const username = formSignin.querySelector('input[type="text"]').value;
-            localStorage.setItem('arch_user', username);
-            redirectToHome();
-        });
-
-        formSignup.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const newUsername = formSignup.querySelector('input[type="text"]').value;
-            localStorage.setItem('arch_user', newUsername);
-            redirectToHome();
-        });
-    }
-
     // 4. Code Block Copy Buttons
     const codeBlocks = document.querySelectorAll("pre");
 

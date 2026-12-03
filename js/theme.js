@@ -60,7 +60,7 @@ const themes = {
     }
 };
 
-let currentTheme = localStorage.getItem('siteTheme') || 'mocha';
+let currentTheme = localStorage.getItem('siteTheme') || 'oled';
 
 function setTheme(themeName, buttonElement) {
     if (!themes[themeName]) {
@@ -92,8 +92,8 @@ function setTheme(themeName, buttonElement) {
  * Restore saved theme from localStorage (called by components.js after DOM injection)
  */
 function restoreTheme() {
-    const savedTheme = localStorage.getItem('siteTheme');
-    if (savedTheme && savedTheme !== 'mocha' && themes[savedTheme]) {
+    const savedTheme = localStorage.getItem('siteTheme') || 'oled';
+    if (themes[savedTheme]) {
         const colors = themes[savedTheme];
         for (const [property, value] of Object.entries(colors)) {
             document.documentElement.style.setProperty(property, value);

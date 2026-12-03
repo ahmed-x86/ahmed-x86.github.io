@@ -1146,8 +1146,7 @@ th {
     background-color: var(--surface0);
 }
 
-.sidebar-list li span,
-.sidebar-list li a.auth-link {
+.sidebar-list li span {
     display: block;
     padding: 15px 20px;
     color: var(--text);
@@ -1157,8 +1156,7 @@ th {
     transition: color 0.3s ease;
 }
 
-.sidebar-list li:hover span,
-.sidebar-list li:hover a.auth-link {
+.sidebar-list li:hover span {
     color: var(--mauve);
 }
 

@@ -13,9 +13,6 @@ const Components = (() => {
                 <li onclick="toggleSidebar(); document.getElementById('themeModalOverlay').style.display='flex'">
                     <span data-i18n="header-theme">Web Theme</span>
                 </li>
-                <li>
-                    <a href="/signin" class="auth-link" data-i18n="header-auth">Signin / Signup</a>
-                </li>
             </ul>
         </div>`;
 
@@ -51,8 +48,8 @@ const Components = (() => {
                 <h3 class="feedback-title" data-i18n="theme-modal-title">Select Theme</h3>
                 <p class="feedback-subtitle" data-i18n="theme-modal-subtitle">اختر مظهر الموقع</p>
                 <br>
-                ${themeButtons.map((t, i) =>
-                    `<button class="submit-btn theme-btn${i === 0 ? ' active-theme' : ''}" onclick="setTheme('${t.name}', this)"${t.style ? ` style="${t.style}"` : ''}>${t.label}</button>`
+                ${themeButtons.map((t) =>
+                    `<button class="submit-btn theme-btn${t.name === 'oled' ? ' active-theme' : ''}" onclick="setTheme('${t.name}', this)"${t.style ? ` style="${t.style}"` : ''}>${t.label}</button>`
                 ).join('\n                ')}
             </div>
         </div>`;
@@ -115,7 +112,6 @@ const Components = (() => {
         const actions = `
             <div class="nav-actions">
                 <a href="https://github.com/ahmed-x86" target="_blank" class="nav-pill" data-i18n="nav-github">GitHub</a>
-                <a href="/signin" class="nav-pill solid" data-i18n="nav-signin">Sign In</a>
             </div>`;
 
         return `<nav>
@@ -177,31 +173,11 @@ const Components = (() => {
         }
     }
 
-    function initAuthLogic() {
-        const authLink = document.querySelector('.auth-link');
-        const savedUser = localStorage.getItem('arch_user');
-
-        if (savedUser && authLink) {
-            authLink.textContent = `~/${savedUser}`;
-            authLink.style.color = "var(--green)";
-            authLink.href = "#";
-            authLink.title = "Click to Logout (exit)";
-
-            authLink.addEventListener('click', (e) => {
-                e.preventDefault();
-                if (confirm(`Do you want to terminate session for '${savedUser}'? (Logout)`)) {
-                    localStorage.removeItem('arch_user');
-                    window.location.reload();
-                }
-            });
-        }
-    }
-
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', inject);
     } else {
         inject();
     }
 
-    return { inject, initAuthLogic };
+    return { inject };
 })();
