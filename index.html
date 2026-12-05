@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ahmed-x86</title>
+    <title>Ahmed x86 | ahmedx86 - Linux Developer & Open Source Portfolio</title>
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://ahmed-x86.github.io/">
-    <meta name="description" content="The official website and portfolio of Ahmed x86 (ahmed-x86 / ahmedx86) - Computer Science student, Arch Linux power user. Explore Assembly projects, Hyprland dotfiles, and C++ environments.">
-    <meta name="keywords" content="Ahmed x86, ahmed-x86, ahmedx86, Linux Enthusiast, Computer Science Student, Arch Linux, Hyprland Dotfiles, Assembly Environment, C++, VS Code ASM, Waybar Scripts, Linux Ricing, Developer Portfolio, Open Source">
+    <meta name="description" content="Official site of Ahmed x86 (ahmed-x86 / ahmedx86) - Computer Science student and Arch Linux power user. Assembly projects, Hyprland dotfiles, VS Code extensions, and open-source Linux tools.">
+    <meta name="keywords" content="Tux Store, Ahmed x86, ahmed-x86, ahmedx86, Linux Enthusiast, Computer Science Student, Arch Linux, Hyprland Dotfiles, Assembly Environment, C++, VS Code ASM, Waybar Scripts, Linux Ricing, Developer Portfolio, Open Source">
     <meta name="author" content="Ahmed x86">
     <meta name="theme-color" content="#1e1e2e">
     <meta name="color-scheme" content="dark light">
@@ -25,6 +25,108 @@
     <meta name="twitter:image" content="https://github.com/ahmed-x86.png">
     <meta name="page-config" content='{"pageType":"home"}'>
     <link rel="stylesheet" href="/style.css">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Ahmed x86",
+        "alternateName": ["ahmed-x86", "ahmedx86"],
+        "url": "https://ahmed-x86.github.io/",
+        "image": "https://github.com/ahmed-x86.png",
+        "jobTitle": "Computer Science Student & Linux Developer",
+        "description": "Computer Science student and Arch Linux power user building open-source Linux tools, Assembly environments, and Hyprland dotfiles.",
+        "sameAs": [
+            "https://github.com/ahmed-x86"
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Ahmed x86 Portfolio",
+        "url": "https://ahmed-x86.github.io/",
+        "author": {
+            "@type": "Person",
+            "name": "Ahmed x86"
+        }
+    }
+    </script>
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Projects by Ahmed x86",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Tux Store",
+            "url": "https://ahmed-x86.github.io/tux-store"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "GRUB Fixer",
+            "url": "https://ahmed-x86.github.io/grub-fixer"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "HardPlayer",
+            "url": "https://ahmed-x86.github.io/hardplayer"
+        },
+        {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "ahmed_x86_asm",
+            "url": "https://ahmed-x86.github.io/ahmed-x86-asm"
+        },
+        {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "C/C++ RunX",
+            "url": "https://ahmed-x86.github.io/c-cpp-runx"
+        },
+        {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "ASM Development Environment",
+            "url": "https://ahmed-x86.github.io/asm-env"
+        },
+        {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "Hyprland Dotfiles",
+            "url": "https://ahmed-x86.github.io/hyprland-dotfiles"
+        },
+        {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "gh-radar",
+            "url": "https://ahmed-x86.github.io/gh-radar"
+        },
+        {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "GitHub Heatmap for Waybar",
+            "url": "https://ahmed-x86.github.io/waybar-github-rolling-contributions"
+        },
+        {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "Waybar Hijri Calendar",
+            "url": "https://ahmed-x86.github.io/waybar-hijri-calendar"
+        },
+        {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "Waybar Mobile Charge Indicator",
+            "url": "https://ahmed-x86.github.io/mobile-charge-indicator"
+        }
+    ]
+}
+    </script>
 </head>
 <body>
     <div id="page-content">
@@ -52,7 +154,7 @@
                         <span class="aurora-grain"></span>
                     </div>
                     <button type="button" class="hero-profile-btn" aria-pressed="false"
-                            aria-label="Toggle black and white glow">
+                            aria-label="Toggle black and white portrait">
                         <img src="https://avatars.githubusercontent.com/ahmed-x86"
                              alt="Ahmed x86 GitHub profile picture"
                              class="hero-profile"
@@ -82,6 +184,14 @@
                 <h2 data-i18n="projects-title" class="gradient-text">My Projects</h2>
             </div>
             <div class="projects-grid">
+                <div class="project-card-enhanced">
+                    <h3><a href="/tux-store">Tux Store</a></h3>
+                    <p>A graphical app store for Arch Linux built with Rust and Slint on top of pacman and libalpm.</p>
+                    <div class="card-footer">
+                        <a href="https://github.com/ahmed-x86/tux_store" target="_blank" class="btn btn--primary" data-i18n="btn-view-repo">View Repository</a>
+                    </div>
+                </div>
+
                 <div class="project-card-enhanced">
                     <h3><a href="/grub-fixer" data-i18n="proj-grub-title">GRUB Fixer</a></h3>
                     <p data-i18n="proj-grub-desc">A universal, automated recovery tool to repair GRUB on UEFI systems with a single command.</p>
@@ -119,14 +229,6 @@
                     <p data-i18n="proj-asm-desc">An extension-like setup to run and debug Assembly natively on VS Code and VSCodium.</p>
                     <div class="card-footer">
                         <a href="https://github.com/ahmed-x86/asm" target="_blank" class="btn btn--primary" data-i18n="btn-view-repo">View Repository</a>
-                    </div>
-                </div>
-
-                <div class="project-card-enhanced">
-                    <h3><a href="/tux-store">Tux Store</a></h3>
-                    <p>A lightweight, native software store for Linux built for Arch Linux in Rust with a Slint interface.</p>
-                    <div class="card-footer">
-                        <a href="https://github.com/ahmed-x86/tux_store" target="_blank" class="btn btn--primary" data-i18n="btn-view-repo">View Repository</a>
                     </div>
                 </div>
 

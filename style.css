@@ -521,17 +521,14 @@ h2 {
     background: #111111;
     border: 1px solid #2b2b2b;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 70px rgba(150, 110, 255, 0.3);
-    transition: box-shadow 0.8s ease;
+    filter: grayscale(0) contrast(1);
+    transition: filter 0.7s ease, box-shadow 0.7s ease;
     user-select: none;
     -webkit-user-drag: none;
 }
 
-/* Click: the light around the portrait drains to black & white (the photo keeps its colours) */
-.hero-aurora { transition: filter 0.9s ease; }
-
-.hero-visual.is-mono .hero-aurora { filter: grayscale(1) brightness(1.02) contrast(1.05); }
-
 .hero-visual.is-mono .hero-profile {
+    filter: grayscale(1) contrast(1.08);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 70px rgba(255, 255, 255, 0.14);
 }
 
@@ -1146,7 +1143,8 @@ th {
     background-color: var(--surface0);
 }
 
-.sidebar-list li span {
+.sidebar-list li span,
+.sidebar-list li a.auth-link {
     display: block;
     padding: 15px 20px;
     color: var(--text);
@@ -1156,7 +1154,8 @@ th {
     transition: color 0.3s ease;
 }
 
-.sidebar-list li:hover span {
+.sidebar-list li:hover span,
+.sidebar-list li:hover a.auth-link {
     color: var(--mauve);
 }
 
@@ -1190,33 +1189,6 @@ th {
 .section-heading { text-align: center; margin-bottom: 30px; }
 .section-heading h2 { font-size: clamp(1.5rem, 3vw, 2rem); display: inline-block; position: relative; }
 .section-heading h2::after { content: ''; display: block; width: 60px; height: 3px; background: linear-gradient(90deg, var(--mauve), var(--blue)); border-radius: 3px; margin: 10px auto 0; }
-
-/* =========================================
-   Ambient light: a faint pool of light that
-   trails the pointer behind the whole page.
-   Cards are opaque, so it shows in the gaps.
-   ========================================= */
-.ambient-glow {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 1000px;
-    height: 1000px;
-    margin: -500px 0 0 -500px;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: 50%;
-    background:
-        radial-gradient(circle closest-side, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.022) 45%, transparent 100%),
-        radial-gradient(circle 190px at center, rgba(255, 255, 255, 0.03), transparent 100%);
-    opacity: 0;
-    transition: opacity 0.8s ease;
-    will-change: transform;
-}
-
-.ambient-glow.is-on { opacity: 1; }
-
-@media (hover: none) { .ambient-glow { display: none; } }
 
 /* =========================================
    Light field

@@ -36,6 +36,44 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // 3. Auth Page Logic
+    const tabSignin = document.getElementById('tab-signin');
+    const tabSignup = document.getElementById('tab-signup');
+    const formSignin = document.getElementById('form-signin');
+    const formSignup = document.getElementById('form-signup');
+
+    if (tabSignin && tabSignup && formSignin && formSignup) {
+        const redirectToHome = () => { window.location.href = '/'; };
+
+        tabSignin.addEventListener('click', () => {
+            tabSignin.classList.add('active');
+            tabSignup.classList.remove('active');
+            formSignin.style.display = 'block';
+            formSignup.style.display = 'none';
+        });
+
+        tabSignup.addEventListener('click', () => {
+            tabSignup.classList.add('active');
+            tabSignin.classList.remove('active');
+            formSignup.style.display = 'block';
+            formSignin.style.display = 'none';
+        });
+
+        formSignin.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = formSignin.querySelector('input[type="text"]').value;
+            localStorage.setItem('arch_user', username);
+            redirectToHome();
+        });
+
+        formSignup.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newUsername = formSignup.querySelector('input[type="text"]').value;
+            localStorage.setItem('arch_user', newUsername);
+            redirectToHome();
+        });
+    }
+
     // 4. Code Block Copy Buttons
     const codeBlocks = document.querySelectorAll("pre");
 
@@ -100,41 +138,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const lightGrids = Array.from(document.querySelectorAll('.projects-grid, .media-grid'));
-
-    // Ambient pool of light that trails the pointer behind the page
-    if (finePointer) {
-        const ambient = document.createElement('div');
-        ambient.className = 'ambient-glow';
-        ambient.setAttribute('aria-hidden', 'true');
-        document.body.prepend(ambient);
-
-        const AMBIENT_EASE = reducedMotion ? 1 : 0.09;
-        let aTarget = { x: 0, y: 0 };
-        let aCurrent = { x: 0, y: 0 };
-        let aFrame = 0;
-
-        const aTick = () => {
-            aFrame = 0;
-            aCurrent.x += (aTarget.x - aCurrent.x) * AMBIENT_EASE;
-            aCurrent.y += (aTarget.y - aCurrent.y) * AMBIENT_EASE;
-            const done = Math.abs(aTarget.x - aCurrent.x) < 0.3 && Math.abs(aTarget.y - aCurrent.y) < 0.3;
-            if (done) aCurrent = { ...aTarget };
-            ambient.style.transform = `translate3d(${aCurrent.x}px, ${aCurrent.y}px, 0)`;
-            if (!done) aFrame = requestAnimationFrame(aTick);
-        };
-
-        document.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch') return;
-            aTarget = { x: e.clientX, y: e.clientY };
-            if (!ambient.classList.contains('is-on')) {
-                aCurrent = { ...aTarget };
-                ambient.classList.add('is-on');
-            }
-            if (!aFrame) aFrame = requestAnimationFrame(aTick);
-        }, { passive: true });
-
-        document.documentElement.addEventListener('pointerleave', () => ambient.classList.remove('is-on'));
-    }
 
     if (finePointer && lightGrids.length) {
         const REACH = 180;                       // px around a grid where the light stays on

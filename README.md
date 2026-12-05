@@ -27,18 +27,18 @@ I am **Ahmed**, a student of Computers and Information Systems specializing in l
 
 | Project | Description | Links |
 | :--- | :--- | :--- |
-| **Waybar Hijri** | Stable, offline-capable Hijri calendar for Waybar with RTL fixes. | [Web](https://ahmed-x86.github.io/waybar_hijri_calendar.html) • [Repo](https://github.com/ahmed-x86/waybar_hijri_calendar) |
-| **gh-radar** | Real-time GitHub activity monitor with animated tickers and audio alerts. | [Web](https://ahmed-x86.github.io/gh_radar.html) • [Repo](https://github.com/ahmed-x86/gh-radar) |
-| **ASM Env** | Professional Assembly (x86) environment for VS Code/Codium. | [Web](https://ahmed-x86.github.io/asm_env.html) • [Repo](https://github.com/ahmed-x86/asm) |
-| **Mobile Indicator** | Android battery status for Waybar via KDE Connect. | [Web](https://ahmed-x86.github.io/Mobile_Charge_Indicator_Waybar.html) • [Repo](https://github.com/ahmed-x86/mobile_charge_indicator_waybar) |
+| **Waybar Hijri** | Stable, offline-capable Hijri calendar for Waybar with RTL fixes. | [Web](https://ahmed-x86.github.io/waybar-hijri-calendar) • [Repo](https://github.com/ahmed-x86/waybar_hijri_calendar) |
+| **gh-radar** | Real-time GitHub activity monitor with animated tickers and audio alerts. | [Web](https://ahmed-x86.github.io/gh-radar) • [Repo](https://github.com/ahmed-x86/gh-radar) |
+| **ASM Env** | Professional Assembly (x86) environment for VS Code/Codium. | [Web](https://ahmed-x86.github.io/asm-env) • [Repo](https://github.com/ahmed-x86/asm) |
+| **Mobile Indicator** | Android battery status for Waybar via KDE Connect. | [Web](https://ahmed-x86.github.io/mobile-charge-indicator) • [Repo](https://github.com/ahmed-x86/mobile_charge_indicator_waybar) |
 
 ---
 
 ## My Dotfiles & Wallpapers
 I believe in "Aesthetics with Functionality". You can explore my full setup and download curated wallpapers:
 
-* **[Hyprland Dotfiles](https://ahmed-x86.github.io/hyprland_dotfiles.html):** Minimal, Catppuccin-themed, and production-ready.
-* **[Wallpaper Gallery](https://ahmed-x86.github.io/wallpaper.html):** A collection of 4K, Lofi, and Arch-centric backgrounds.
+* **[Hyprland Dotfiles](https://ahmed-x86.github.io/hyprland-dotfiles):** Minimal, Catppuccin-themed, and production-ready.
+* **[Wallpaper Gallery](https://ahmed-x86.github.io/wallpapers):** A collection of 4K, Lofi, and Arch-centric backgrounds.
 
 ---
 
