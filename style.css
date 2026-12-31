@@ -578,29 +578,6 @@ h2 {
     transform: translateY(0);
 }
 
-.gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 25px;
-    padding: 20px 0;
-}
-
-.gallery-grid a {
-    text-decoration: none;
-    display: block;
-}
-
-.gallery-grid img {
-    width: 100%;
-    height: 180px; 
-    object-fit: cover; 
-    object-position: center;
-    border-radius: 12px;
-    border: 2px solid var(--surface0);
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-    background-color: var(--crust);
-}
-
 .pagination {
     display: flex;
     justify-content: center;
@@ -1326,7 +1303,7 @@ th {
 .media-card p { color: var(--subtext); font-size: 0.9rem; }
 
 /* =========================================
-   Grids Layout (Restored)
+   Grids Layout
    ========================================= */
 .projects-grid {
     display: grid;
@@ -1424,4 +1401,58 @@ th {
     .media-grid { grid-template-columns: 1fr; }
     .project-card-enhanced .card-footer { flex-direction: column; align-items: flex-start; }
     .project-card-enhanced .btn { margin-inline-start: 0; width: 100%; }
+}
+/* =========================================
+   Vercel-style prism rim light on the portrait
+   Magenta on the left, blue on the right, a
+   green/white bloom along the bottom edge: the
+   same light that wraps the Vercel triangle.
+   ========================================= */
+.hero-profile-btn::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(from 180deg,
+        #ffffff 0deg,
+        #3ddc97 40deg,
+        #3b82f6 110deg,
+        rgba(59, 130, 246, 0) 160deg,
+        rgba(0, 0, 0, 0) 200deg,
+        rgba(255, 0, 140, 0) 200deg,
+        #ff2d95 250deg,
+        #ffffff 330deg,
+        #ffffff 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    filter: drop-shadow(0 0 10px rgba(255, 45, 149, 0.55)) drop-shadow(0 0 14px rgba(59, 130, 246, 0.5));
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Light spilling below the portrait, like the triangle's base */
+.hero-profile-btn::after {
+    z-index: 2;
+}
+
+.hero-visual::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    width: clamp(160px, 20vw, 280px);
+    height: 90px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at 50% 0%,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(61, 220, 151, 0.28) 30%,
+        rgba(59, 130, 246, 0.14) 60%,
+        transparent 80%);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-visual.is-mono .hero-profile-btn::before {
+    filter: grayscale(1) drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
 }
